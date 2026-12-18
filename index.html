@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교실 서바이벌</title>
+<style>
+:root{
+  --bg:#080a0d;--pn:#12161c;--pn2:#181d25;--ln:#2a323c;--ln2:#3a4450;
+  --gd:#d4b06a;--gd2:#e8c878;--gd3:#a88b45;--tx:#ebe6d8;--mt:#8b929e;
+  --red:#c45a52;--red2:#8c3a35;--grn:#4a8c5c;
+  --shadow:0 8px 32px rgba(0,0,0,.45);--glow:0 0 20px rgba(212,176,106,.15);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--tx);
+  font-family:'Malgun Gothic','맑은 고딕',system-ui,sans-serif;line-height:1.55;min-height:100vh;
+  background-image:radial-gradient(ellipse 120% 80% at 50% -20%,rgba(212,176,106,.06),transparent),
+    radial-gradient(ellipse 80% 50% at 80% 100%,rgba(80,40,20,.08),transparent);
+}
+main{max-width:1040px;margin:0 auto;padding:20px 18px 40px}
+header{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--gd3);padding-bottom:12px;margin-bottom:4px}
+h1{font:600 28px Georgia,'Batang','바탕',serif;letter-spacing:.1em;color:var(--gd);text-shadow:0 0 30px rgba(212,176,106,.25)}
+.sub{font-size:11px;letter-spacing:.35em;color:var(--mt);opacity:.85}
+h2,h3{font-family:Georgia,'Batang','바탕',serif;font-weight:600;letter-spacing:.04em;margin:.15em 0 .55em;color:var(--gd2)}
+#msg{color:var(--red);min-height:1.5em;padding:6px 0;font-size:14px}
+.card{background:linear-gradient(165deg,var(--pn2),var(--pn));border:1px solid var(--ln);border-radius:10px;padding:18px 20px;margin:14px 0;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(212,176,106,.25),transparent)}
+button{padding:9px 18px;background:transparent;color:var(--gd);border:1px solid var(--gd3);border-radius:6px;font-size:14px;cursor:pointer;margin:3px;font-family:inherit;letter-spacing:.03em;transition:all .18s}
+button:hover:not(:disabled){background:var(--gd);color:#0e0c08;border-color:var(--gd);box-shadow:0 0 16px rgba(212,176,106,.3)}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.32;cursor:default}
+button.r{color:var(--red);border-color:var(--red2)}
+button.r:hover:not(:disabled){background:var(--red2);color:#fff;border-color:var(--red2);box-shadow:0 0 16px rgba(196,90,82,.3)}
+button.x{color:var(--mt);border-color:var(--ln)}
+button.x:hover:not(:disabled){background:var(--ln);color:var(--tx);box-shadow:none}
+button.primary{background:linear-gradient(135deg,var(--gd3),var(--gd));color:#0e0c08;border:none;font-weight:600}
+button.primary:hover:not(:disabled){background:linear-gradient(135deg,var(--gd),var(--gd2));box-shadow:0 0 20px rgba(212,176,106,.4)}
+input,select,textarea{background:#0a0c10;color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:9px 12px;font-size:15px;margin:3px;font-family:inherit;transition:border-color .15s}
+input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 2px rgba(212,176,106,.15)}
+.tabs{display:flex;border-bottom:1px solid var(--ln);margin-top:10px;flex-wrap:wrap;gap:2px}
+.tabs button{border:0;border-bottom:2px solid transparent;margin:0;padding:11px 18px;color:var(--mt);border-radius:6px 6px 0 0;background:transparent}
+.tabs button.on{color:var(--gd);border-bottom-color:var(--gd);background:rgba(212,176,106,.06)}
+.tabs button:hover:not(:disabled):not(.on){background:rgba(255,255,255,.03);color:var(--gd2)}
+.code{font:700 44px Georgia,serif;letter-spacing:10px;color:var(--gd);text-shadow:0 0 40px rgba(212,176,106,.3);padding:8px 0}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row>div{flex:1;min-width:280px}
+.top{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.top b{color:var(--gd)}
+.ans{display:block;width:100%;text-align:left;font-size:18px;margin:7px 0;padding:13px 18px;border-radius:8px;transition:all .15s;line-height:1.4}
+.ans:hover:not(:disabled){background:rgba(212,176,106,.1);transform:translateX(4px)}
+.box{height:170px;overflow:auto;background:#0a0c10;border:1px solid var(--ln);border-radius:8px;padding:10px 12px;font-size:14px}
+.box::-webkit-scrollbar{width:6px}.box::-webkit-scrollbar-thumb{background:var(--ln2);border-radius:3px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:100;animation:fadeIn .2s}
+.modal .card{min-width:320px;text-align:center;animation:slideUp .25s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid var(--ln);padding:8px;font-size:13px;text-align:center}
+th{background:var(--pn2);color:var(--gd);font-weight:600}
+tr:nth-child(even){background:rgba(255,255,255,.015)}
+canvas{max-width:100%;display:block;border:1px solid var(--ln);border-radius:6px}
+#cv,#tmap{width:100%;height:auto}
+#cv{cursor:crosshair;border-color:var(--gd3);box-shadow:var(--glow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.item{border:1px solid var(--ln);border-radius:10px;padding:14px;background:linear-gradient(160deg,#14181f,#0e1116);transition:all .2s;position:relative}
+.item:hover{border-color:var(--ln2);box-shadow:0 4px 20px rgba(0,0,0,.3);transform:translateY(-2px)}
+.item.owned{border-color:rgba(212,176,106,.3)}.item.equipped{border-color:var(--gd);box-shadow:0 0 16px rgba(212,176,106,.15)}
+.item canvas{width:100%;border:0;background:#0a0c10;border-radius:6px;margin-bottom:10px}
+.nm{font-weight:600;color:var(--gd);font-size:15px;margin-bottom:2px}
+.st{font-size:12.5px;color:var(--mt);margin:4px 0 10px;line-height:1.45;white-space:pre-line}
+.bar{height:7px;background:#0a0c10;border:1px solid var(--ln);border-radius:4px;margin:8px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gd3),var(--gd));border-radius:3px;transition:width .3s}
+small{color:var(--mt);font-size:12.5px}.hide{display:none!important}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge.gold{background:rgba(212,176,106,.15);color:var(--gd)}
+.stat-row{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}
+.stat-box{background:rgba(0,0,0,.25);border:1px solid var(--ln);border-radius:8px;padding:10px 14px;min-width:120px}
+.stat-box .label{font-size:11px;color:var(--mt);margin-bottom:2px}
+.stat-box .val{font-size:18px;font-weight:600;color:var(--gd)}
+.shop-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.lv-display{background:linear-gradient(135deg,rgba(212,176,106,.08),rgba(212,176,106,.02));border:1px solid rgba(212,176,106,.2);border-radius:10px;padding:16px 20px;margin:12px 0}
+.lv-display .lv-num{font:700 36px Georgia,serif;color:var(--gd)}
+.lv-display .rb-info{font-size:13px;color:var(--mt);margin-top:4px}
+.rebirth-btn{background:linear-gradient(135deg,#5a3a1a,#8a6030)!important;color:#f0e0c0!important;border:1px solid #a08040!important;font-weight:600;padding:12px 28px!important;font-size:15px!important}
+.rebirth-btn:hover:not(:disabled){background:linear-gradient(135deg,#6a4a2a,#9a7040)!important;box-shadow:0 0 24px rgba(168,128,64,.4)!important}
+.plist-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--ln)}
+.plist-item:hover{background:rgba(255,255,255,.02)}
+.plist-item .info{display:flex;align-items:center;gap:10px}
+.plist-item .score{color:var(--gd);font-weight:600;min-width:90px;text-align:right}
+label{cursor:pointer;user-select:none}
+label input[type=checkbox]{accent-color:var(--gd);margin-right:4px}
+.hint-text{font-size:12px;color:var(--mt);margin-top:6px;line-height:1.4}
+#bgmBtn{position:fixed;bottom:16px;right:16px;z-index:50;width:44px;height:44px;border-radius:50%;padding:0;font-size:18px;background:var(--pn);border:1px solid var(--ln);box-shadow:var(--shadow)}
+#bgmBtn.on{border-color:var(--gd);color:var(--gd)}
+.field{margin:8px 0}.field label{display:inline-block;min-width:70px;color:var(--mt);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>교실 서바이벌</h1>
+  <span class="sub">CLASSROOM SURVIVAL</span>
+</header>
+<div id="msg"></div>
+
+<section id="home">
+  <div class="row">
+    <div class="card">
+      <h2>선생님 모드</h2>
+      <div class="field">학년 <select id="tgrade" class="gs"></select></div>
+      <div class="field">과목 <select id="tsubj"><option value="math">수학</option><option value="kor">국어</option><option value="soc">사회</option><option value="sci">과학</option><option value="eng">영어</option></select></div>
+      <div class="field"><small style="color:var(--mt)">단원은 문제마다 랜덤 출제</small></div>
+      <div class="field">최대 인원 <input id="tmax" type="number" value="30" min="1" max="100" style="width:80px"></div>
+      <div class="field">비밀번호 <input id="tpw" maxlength="20" placeholder="선택 (없으면 비움)"></div>
+      <button class="primary" onclick="create()">파티 만들기</button>
+    </div>
+    <div class="card">
+      <h2>학생 모드</h2>
+      <div class="field"><input id="jcode" placeholder="6자리 코드" maxlength="6" inputmode="numeric" style="width:140px"></div>
+      <div class="field"><input id="jname" placeholder="닉네임 (10자, 실명 X)" maxlength="10"></div>
+      <div class="field"><input id="jpw" placeholder="비밀번호 (있을 때만)"></div>
+      <button class="primary" onclick="join()">참가</button>
+    </div>
+  </div>
+  <p class="hint-text">별도 가입 없이 인터넷만 있으면 됩니다 · PeerJS P2P · 수학·국어·사회·과학·영어 · 단원 랜덤</p>
+</section>
+
+<section id="teacher" class="hide">
+  <div class="card">
+    <div style="text-align:center;margin-bottom:8px">참여 코드</div>
+    <div class="code" id="tcode"></div>
+    <p class="hint-text" style="text-align:center">학생이 접속해 있는 동안 이 창을 닫거나 새로고침하지 마세요.</p>
+    <div class="stat-row" style="justify-content:center">
+      <div class="stat-box"><div class="label">상태</div><div class="val" id="tstate" style="font-size:15px">-</div></div>
+      <div class="stat-box"><div class="label">참가자</div><div class="val"><span id="pcnt">0</span>명</div></div>
+      <div class="stat-box"><div class="label">과목</div><div class="val" id="tsubjtxt" style="font-size:14px">-</div></div>
+    </div>
+    <div style="margin:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center">
+      학년 <select id="tg2" class="gs" onchange="setCfg()"></select>
+      과목 <select id="ts2" onchange="setCfg()"><option value="math">수학</option><option value="kor">국어</option><option value="soc">사회</option><option value="sci">과학</option><option value="eng">영어</option></select>
+      최대 <input id="tm2" type="number" min="1" max="100" style="width:70px" onchange="setCfg()">
+      <label><input type="checkbox" id="chk" checked onchange="setChat()"> 채팅 허용</label>
+    </div>
+    <div style="text-align:center">
+      <button class="primary" onclick="setState('playing')">게임 시작</button>
+      <button class="r" onclick="setState('ended')">종료</button>
+      <button class="x" onclick="csv()">통계 저장(CSV)</button>
+      <button class="r" onclick="del()">파티 닫기</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tabs">
+      <button class="on" onclick="tab('t1',this)">학생 현황</button>
+      <button onclick="tab('t2',this)">맵 보기</button>
+      <button onclick="tab('t3',this)">통계</button>
+      <button onclick="tab('t4',this)">기록</button>
+    </div>
+    <div id="t1" style="margin-top:12px"><div id="plist"></div></div>
+    <div id="t2" class="hide" style="margin-top:12px"><canvas id="tmap" width="800" height="450"></canvas><p class="hint-text">좀비 사냥 중인 학생 위치</p></div>
+    <div id="t3" class="hide" style="margin-top:12px;overflow-x:auto"><table id="stat"></table></div>
+    <div id="t4" class="hide" style="margin-top:12px"><div id="log" class="box"></div></div>
+  </div>
+  <div class="card">
+    <h3>채팅</h3>
+    <div id="tchat" class="box"></div>
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <input id="tin" maxlength="100" onkeydown="if(event.key=='Enter')send('tin')" style="flex:1">
+      <button onclick="send('tin')">전송</button>
+      <button class="x" onclick="clearChat()">지우기</button>
+    </div>
+  </div>
+</section>
+
+<section id="student" class="hide">
+  <div class="card top">
+    <span>코드 <b id="scode"></b></span>
+    <span>금액 <b id="sc">0</b>원</span>
+    <span id="lvtxt"></span>
+    <span id="subjtxt" class="badge gold"></span>
+    <button class="x" onclick="leave()" style="margin-left:auto">나가기</button>
+  </div>
+  <div id="wait" class="card" style="text-align:center;padding:40px 20px">
+    <div style="font-size:18px;color:var(--mt);margin-bottom:8px">대기 중</div>
+    <div>선생님이 시작하기를 기다리고 있습니다.</div>
+  </div>
+  <div id="game" class="hide">
+    <nav class="tabs">
+      <button data-m="quiz" class="on" onclick="gmode('quiz')">문제 풀이</button>
+      <button data-m="zom" onclick="gmode('zom')">좀비 사냥</button>
+      <button data-m="gun" onclick="gmode('gun')">총 상점</button>
+      <button data-m="abil" onclick="gmode('abil')">능력 상점</button>
+      <button data-m="grow" onclick="gmode('grow')">성장 / 환생</button>
+    </nav>
+    <div id="qz" class="card">
+      <div id="qmeta" class="hint-text" style="margin-bottom:6px"></div>
+      <h2 id="q" style="font-size:20px;margin-bottom:14px;line-height:1.45"></h2>
+      <div id="opts"></div>
+      <div style="margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button id="bh" onclick="hint()"></button>
+        <button id="bs" onclick="skip()"></button>
+        <span id="bd" class="badge gold"></span>
+      </div>
+    </div>
+    <div id="zm" class="hide">
+      <canvas id="cv" width="800" height="450"></canvas>
+      <p class="hint-text">이동: WASD / 방향키 · 사격: 클릭 (연발은 길게) · 헤드샷 3배 피해</p>
+    </div>
+    <div id="gs" class="card hide"></div>
+    <div id="ab2" class="card hide"></div>
+    <div id="gr" class="card hide"></div>
+  </div>
+  <div id="end" class="card hide" style="text-align:center;padding:40px 20px">
+    <h2>게임 종료</h2>
+    <p id="fin" style="font-size:18px;margin-top:12px;color:var(--gd)"></p>
+  </div>
+  <div class="card"><h3>참가자</h3><div id="slist" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
+  <div class="card">
+    <h3>채팅</h3>
+    <div id="schat" class="box"></div>
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <input id="sin" maxlength="100" onkeydown="if(event.key=='Enter')send('sin')" style="flex:1">
+      <button onclick="send('sin')">전송</button>
+    </div>
+  </div>
+</section>
+
+<div id="modal" class="modal hide">
+  <div class="card">
+    <h2>능력 선택</h2>
+    <p class="hint-text" style="margin-bottom:16px">5문제 연속 정답 보상</p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button onclick="ab('hint')">힌트 +2회</button>
+      <button onclick="ab('skip')">건너뛰기 +1회</button>
+      <button onclick="ab('dbl')">더블 점수 3문제</button>
+    </div>
+  </div>
+</div>
+<button id="bgmBtn" class="x" title="배경음악" onclick="toggleBgm()">♪</button>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const show=id=>['home','teacher','student'].forEach(x=>$(x).classList.toggle('hide',x!==id));
+const msg=t=>$('msg').textContent=t;
+const note=t=>{msg(t);setTimeout(()=>msg(''),2400)};
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const BAD=['시발','씨발','병신','개새끼','좆'],PRE='cg7k2-',STK=['score','right','qa','shots','hits','head','kills','x','y','lv','rb'];
+const W=800,H=450,REB_LV=100;
+const _memStore={};
+const store={
+  get(k){try{return localStorage.getItem(k)}catch(e){return _memStore[k]??null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){_memStore[k]=v}}
+};
+let tok=store.get('tok');
+if(!tok){tok=Math.random().toString(36).slice(2);store.set('tok',tok)}
+let peer,tc,role,code,grade=1,subj='math',unit=1,state,cur,lock=0,lastT=0,PL={},conns={},cfg={},kicked=[],dT=0,tmr;
+const newUp=()=>({spd:0,hp:0,dmg:0,rof:0,gold:0,exp:0});
+function newMe(n){return{name:n,score:0,right:0,hint:0,skip:0,dbl:0,qa:0,shots:0,hits:0,head:0,kills:0,x:W/2,y:H/2,lv:1,exp:0,rb:0,gun:0,own:[0],up:newUp()}}
+let me=newMe('');
+document.querySelectorAll('.gs').forEach(x=>{for(let i=1;i<=6;i++)x.add(new Option(i+'학년',i))});
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'-';
+const fmt=n=>{if(n<1e6)return Math.round(n).toLocaleString();if(n<1e9)return(n/1e6).toFixed(2)+'M';if(n<1e12)return(n/1e9).toFixed(2)+'B';return n.toExponential(2)};
+function line(box,t){const d=h('div',0,t);box.append(d);box.scrollTop=1e9}
+const tx=o=>{try{tc&&tc.open&&tc.send(o)}catch(e){}};
+const bc=o=>Object.values(conns).forEach(c=>{try{c.send(o)}catch(e){}});
+const SUBJ_NAMES={math:'수학',kor:'국어',soc:'사회',sci:'과학',eng:'영어'};
+const subjName=s=>SUBJ_NAMES[s]||'수학';
+
+/* ===== BGM (Web Audio 분위기 루프) ===== */
+let actx=null,bgmOn=false,bgmNodes=[];
+function initBgm(){
+  if(actx)return;
+  try{
+    actx=new(window.AudioContext||window.webkitAudioContext)();
+    const master=actx.createGain();master.gain.value=.12;master.connect(actx.destination);
+    // low drone
+    const o1=actx.createOscillator();o1.type='sine';o1.frequency.value=55;
+    const g1=actx.createGain();g1.gain.value=.35;o1.connect(g1);g1.connect(master);o1.start();
+    // second drone
+    const o2=actx.createOscillator();o2.type='triangle';o2.frequency.value=82.5;
+    const g2=actx.createGain();g2.gain.value=.12;o2.connect(g2);g2.connect(master);o2.start();
+    // slow pulse
+    const o3=actx.createOscillator();o3.type='sine';o3.frequency.value=110;
+    const g3=actx.createGain();g3.gain.value=0;o3.connect(g3);g3.connect(master);o3.start();
+    const lfo=actx.createOscillator();lfo.frequency.value=.08;
+    const lfoG=actx.createGain();lfoG.gain.value=.08;lfo.connect(lfoG);lfoG.connect(g3.gain);lfo.start();
+    bgmNodes=[master,o1,o2,o3,lfo];
+  }catch(e){}
+}
+function toggleBgm(){
+  initBgm();
+  if(!actx)return note('이 브라우저에서는 배경음을 지원하지 않습니다.');
+  if(actx.state==='suspended')actx.resume();
+  bgmOn=!bgmOn;
+  if(bgmNodes[0])bgmNodes[0].gain.value=bgmOn?.12:0;
+  $('bgmBtn').classList.toggle('on',bgmOn);
+  $('bgmBtn').textContent=bgmOn?'♫':'♪';
+}
+
+/* ===== 선생님 ===== */
+function create(){
+  msg('');
+  cfg={
+    grade:+$('tgrade').value,
+    subj:$('tsubj').value,
+    max:Math.min(100,+$('tmax').value||30),
+    pw:$('tpw').value,
+    state:'lobby',chatOn:true
+  };
+  tryCode(0);
+}
+function tryCode(n){
+  if(n>5)return msg('접속 서버에 연결하지 못했습니다. 인터넷을 확인하세요.');
+  msg('파티를 만드는 중...');
+  const c=String(Math.floor(Math.random()*900000)+100000),pr=new Peer(PRE+c);
+  pr.on('open',()=>{msg('');peer=pr;code=c;role='t';PL={};conns={};kicked=[];pr.on('connection',onConn);teacherUI()});
+  pr.on('error',e=>{if(e.type==='unavailable-id')tryCode(n+1);else if(!peer)msg('연결 오류: '+e.type)});
+}
+function teacherUI(){
+  show('teacher');$('tcode').textContent=code;
+  $('tg2').value=cfg.grade;$('ts2').value=cfg.subj;$('tm2').value=cfg.max;$('chk').checked=true;
+  $('tchat').textContent='';$('log').textContent='';
+  clearInterval(tmr);tmr=setInterval(()=>{drawMap();if(dT){dT=0;renderT()}},400);
+  sync();
+}
+function onConn(c){c.on('data',d=>{try{hub(c,d)}catch(e){}});c.on('close',()=>drop(c))}
+function hub(c,d){
+  const id=c.peer;
+  if(d.t==='join'){
+    const name=String(d.name||'').trim().slice(0,10),no=w=>c.send({t:'no',why:w});
+    if(!name)return no('닉네임이 필요합니다.');
+    if(kicked.includes(d.tok))return no('퇴장 처리되어 참가할 수 없습니다.');
+    if(cfg.state==='ended')return no('이미 종료된 파티입니다.');
+    if(cfg.pw&&d.pw!==cfg.pw)return no('비밀번호가 틀렸습니다.');
+    if(!PL[id]&&Object.keys(PL).length>=cfg.max)return no('인원이 가득 찼습니다.');
+    c.tok=d.tok;conns[id]=c;
+    PL[id]={name,score:0,right:0,qa:0,shots:0,hits:0,head:0,kills:0,x:W/2,y:H/2,lv:1,rb:0};
+    c.send({t:'ok'});sync();return;
+  }
+  const p=PL[id];if(!p)return;
+  if(d.t==='upd'&&d.s){STK.forEach(k=>{const v=d.s[k];if(typeof v==='number'&&isFinite(v))p[k]=Math.max(0,Math.min(k==='x'?W:k==='y'?H:1e15,v))});dT=1}
+  else if(d.t==='chat'&&cfg.chatOn)chatOut(p.name,String(d.text||''));
+  else if(d.t==='log')line($('log'),new Date().toLocaleTimeString()+' '+p.name+' '+String(d.q).slice(0,60)+' '+(d.ok?'정답':'오답'));
+  else if(d.t==='leave')drop(c);
+}
+function drop(c){delete PL[c.peer];delete conns[c.peer];sync()}
+function sync(){
+  renderT();
+  $('tstate').textContent={lobby:'대기 중',playing:'진행 중',ended:'종료'}[cfg.state];
+  $('tsubjtxt').textContent=subjName(cfg.subj)+' (단원 랜덤)';
+  bc({t:'st',state:cfg.state,grade:cfg.grade,subj:cfg.subj,chatOn:cfg.chatOn,names:Object.values(PL).map(p=>p.name)});
+}
+function kick(id,n){
+  if(!confirm(n+' 학생을 퇴장시킬까요?'))return;
+  const c=conns[id];if(c){kicked.push(c.tok);try{c.send({t:'kick'})}catch(e){}setTimeout(()=>c.close(),300)}
+  delete PL[id];delete conns[id];sync();
+}
+const setState=v=>{cfg.state=v;sync()};
+const setCfg=()=>{cfg.grade=+$('tg2').value;cfg.subj=$('ts2').value;cfg.max=Math.min(100,+$('tm2').value||30);sync()};
+const setChat=()=>{cfg.chatOn=$('chk').checked;sync()};
+const clearChat=()=>{$('tchat').textContent='';bc({t:'clr'})};
+function del(){
+  if(!confirm('파티를 닫을까요? 기록이 사라집니다.'))return;
+  bc({t:'bye'});clearInterval(tmr);
+  setTimeout(()=>{try{peer.destroy()}catch(e){}role=null;show('home')},300);
+}
+function csv(){
+  const f=v=>String(v).replace(/[,\n]/g,' ').replace(/^[=+\-@]/,'');
+  const rows=Object.values(PL).map(p=>[f(p.name),p.score,p.lv,p.rb,p.qa,p.right,p.kills,p.shots,p.hits,p.head].join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff이름,금액,레벨,환생,문제수,정답,좀비처치,사격,명중,헤드샷\n'+rows],{type:'text/csv'}));
+  a.download='통계.csv';a.click();
+}
+function renderT(){
+  const ids=Object.keys(PL).sort((a,b)=>PL[b].score-PL[a].score),L=$('plist');
+  L.textContent='';$('pcnt').textContent=ids.length;
+  ids.forEach(id=>{
+    const p=PL[id],d=h('div','plist-item'),info=h('div','info');
+    info.append(h('span',0,p.name),h('span','badge gold','Lv.'+p.lv+(p.rb?' R'+p.rb:'')));
+    d.append(info);
+    const right=h('div',0);right.style.cssText='display:flex;align-items:center;gap:10px';
+    right.append(h('span','score',fmt(p.score)+'원'));
+    const b=h('button','r','퇴장');b.style.cssText='padding:4px 10px;font-size:12px';
+    b.onclick=()=>kick(id,p.name);right.append(b);d.append(right);L.append(d);
+  });
+  const T=$('stat');T.textContent='';
+  const row=(a,hd)=>{const tr=T.insertRow();a.forEach(x=>tr.append(h(hd?'th':'td',0,x)))};
+  row(['이름','레벨','환생','금액','정답률','처치','명중률','헤드샷'],1);
+  const s={qa:0,right:0,shots:0,hits:0,head:0,kills:0},K=Object.keys(s);
+  ids.forEach(id=>{const p=PL[id];K.forEach(k=>s[k]+=p[k]||0);
+    row([p.name,p.lv,p.rb,fmt(p.score)+'원',pct(p.right,p.qa),p.kills,pct(p.hits,p.shots),p.head+' ('+pct(p.head,p.hits)+')'])});
+  row(['전체','','','',pct(s.right,s.qa),s.kills,pct(s.hits,s.shots),s.head+' ('+pct(s.head,s.hits)+')']);
+}
+function tab(id,b){['t1','t2','t3','t4'].forEach(x=>$(x).classList.toggle('hide',x!==id));b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
+function drawMap(){
+  const c=$('tmap');if(!c||$('t2').classList.contains('hide'))return;
+  const g=c.getContext('2d');g.drawImage(BG,0,0);g.font='13px Malgun Gothic';
+  Object.values(PL).forEach(p=>{
+    g.fillStyle='#d4b06a';g.beginPath();g.arc(p.x,p.y,9,0,7);g.fill();
+    g.strokeStyle='#000';g.lineWidth=1.5;g.stroke();
+    g.fillStyle='#fff';g.fillText(p.name+' Lv.'+p.lv,p.x+12,p.y+4);
+  });
+}
+
+/* ===== 채팅 ===== */
+function chatOut(name,text,teacher){
+  const c=BAD.reduce((s,w)=>s.split(w).join('*'),text).slice(0,100);
+  line($('tchat'),(teacher?'[교사] ':'')+name+': '+c);
+  bc({t:'chat',name,text:c,teacher});
+}
+function send(id){
+  const i=$(id),t=i.value.trim();
+  if(!t||Date.now()-lastT<1500)return;lastT=Date.now();i.value='';
+  if(role==='t')chatOut('선생님',t,1);else tx({t:'chat',text:t});
+}
+
+/* ===== 학생 ===== */
+function join(){
+  msg('');
+  const c=$('jcode').value.trim(),n=$('jname').value.trim().slice(0,10);
+  if(!/^\d{6}$/.test(c)||!n)return msg('6자리 코드와 닉네임을 입력하세요.');
+  msg('접속 중...');let done=0;const pr=new Peer();
+  const fail=t=>{if(done)return;done=1;msg(t);try{pr.destroy()}catch(e){}};
+  pr.on('error',e=>fail(e.type==='peer-unavailable'?'없는 파티 코드입니다.':'연결 오류: '+e.type));
+  pr.on('open',()=>{
+    const cn=pr.connect(PRE+c,{reliable:true});
+    const to=setTimeout(()=>fail('연결 시간이 초과되었습니다.'),12000);
+    cn.on('open',()=>cn.send({t:'join',name:n,pw:$('jpw').value,tok}));
+    cn.on('data',d=>{
+      if(d.t==='ok'){clearTimeout(to);done=1;peer=pr;tc=cn;code=c;role='s';me=newMe(n);loadPf();msg('');studentUI()}
+      else if(d.t==='no'){clearTimeout(to);fail(d.why)}
+      else sdata(d);
+    });
+    cn.on('close',()=>{if(role==='s'&&tc===cn)ending('선생님과 연결이 끊겼습니다.')});
+  });
+}
+function studentUI(){
+  show('student');$('scode').textContent=code;$('schat').textContent='';
+  cur=null;state='lobby';zs=[];hp=mhp();dead=0;gmode('quiz');render();upd();tx({t:'upd',s:pub()});
+}
+function sdata(d){
+  if(d.t==='st'){
+    state=d.state;grade=d.grade||1;subj=d.subj||'math';
+    $('sin').disabled=!d.chatOn;
+    $('subjtxt').textContent=subjName(subj)+' (단원 랜덤)';
+    const L=$('slist');L.textContent='';
+    d.names.forEach(n=>{const s=h('span','badge gold',n);s.style.margin='2px';L.append(s)});
+    render();
+  }else if(d.t==='chat')line($('schat'),(d.teacher?'[교사] ':'')+d.name+': '+d.text);
+  else if(d.t==='clr')$('schat').textContent='';
+  else if(d.t==='kick')ending('퇴장 처리되었습니다.');
+  else if(d.t==='bye')ending('파티가 닫혔습니다.');
+}
+function ending(m){if(role==='s')savePf();role=null;zmode=false;cancelAnimationFrame(zraf);try{peer.destroy()}catch(e){}show('home');msg(m)}
+function leave(){tx({t:'leave'});ending('')}
+function render(){
+  if(role!=='s')return;
+  if(state!=='playing')cancelAnimationFrame(zraf);
+  $('wait').classList.toggle('hide',state!=='lobby');
+  $('game').classList.toggle('hide',state!=='playing');
+  $('end').classList.toggle('hide',state!=='ended');
+  $('fin').textContent='최종 금액 '+fmt(me.score)+'원  /  Lv.'+me.lv+'  /  환생 '+me.rb+'회  /  좀비 '+me.kills+'마리';
+  if(state==='playing'&&!cur)nextQ();
+  if(state==='playing'&&zmode)zloop();
+}
+function pub(){const o={};STK.forEach(k=>o[k]=Math.round(me[k]));return o}
+function loadPf(){
+  try{
+    const raw=store.get('cgpf_'+me.name);if(!raw)return;
+    const s=JSON.parse(raw);if(!s)return;
+    ['score','lv','exp','rb','gun'].forEach(k=>{if(typeof s[k]==='number'&&isFinite(s[k]))me[k]=s[k]});
+    if(Array.isArray(s.own))me.own=[0,...s.own.filter(i=>GUNS[i]&&i>0)];
+    if(!me.own.includes(me.gun))me.gun=0;
+    me.lv=Math.max(1,Math.min(1000,me.lv));
+    if(s.up)ABS.forEach(a=>{if(typeof s.up[a.k]==='number')me.up[a.k]=Math.max(0,Math.min(20,s.up[a.k]))});
+  }catch(e){}
+}
+function savePf(){try{store.set('cgpf_'+me.name,JSON.stringify({score:me.score,lv:me.lv,exp:me.exp,rb:me.rb,gun:me.gun,own:me.own,up:me.up}))}catch(e){}}
+
+/* ===== 문제 은행: 전 과목 (단원 랜덤) ===== */
+/* ===== 수학 1~6학년 전체 단원 ===== */
+const MATH_CURRICULUM={
+1:[
+  '수 세기와 숫자 읽기','한 자리 수와 두 자리 수','덧셈과 뺄셈','여러 가지 모양','길이와 비교','시계 보기와 규칙 찾기'
+],
+2:[
+  '세 자리 수','두 자리 수의 덧셈과 뺄셈','곱셈구구','길이와 시간','도형과 규칙','표와 그래프'
+],
+3:[
+  '큰 수','덧셈과 뺄셈','곱셈과 나눗셈','분수와 소수','원과 평면도형','길이·들이·무게','자료 정리'
+],
+4:[
+  '큰 수와 각도','곱셈과 나눗셈','분수의 덧셈과 뺄셈','소수의 덧셈과 뺄셈','삼각형과 사각형','다각형','꺾은선그래프'
+],
+5:[
+  '자연수의 혼합 계산','약수와 배수','약분과 통분','분수의 덧셈과 뺄셈','분수의 곱셈','소수의 곱셈',
+  '수의 범위와 어림하기','합동과 대칭','직육면체','평균과 가능성','다각형의 둘레와 넓이'
+],
+6:[
+  '분수의 나눗셈','소수의 나눗셈','비와 비율','비례식과 비례배분','각기둥과 각뿔','원의 넓이',
+  '원기둥·원뿔·구','직육면체의 부피와 겉넓이','여러 가지 그래프','입체도형'
+]
+};
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=b;b=a%b;a=t}return a||1}
+function simp(n,d){const g=gcd(n,d);return[n/g,d/g]}
+function fracStr(n,d){const[a,b]=simp(n,d);return b===1?String(a):(a+'/'+b)}
+
+function genMathByUnit(grade, unitName){
+  const r=n=>Math.floor(Math.random()*n)+1;
+  const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+  let q,ans,opts;
+  const u=unitName;
+
+  // ---- 1학년 ----
+  if(grade===1){
+    if(u.includes('수 세기')||u.includes('숫자 읽기')){
+      const n=r(20);q='다음 중 '+n+'을(를) 바르게 나타낸 것은?';ans=String(n);
+      opts=new Set([ans]);while(opts.size<4)opts.add(String(r(20)));
+    }else if(u.includes('한 자리')||u.includes('두 자리')){
+      const n=r(89)+10;q=n+'은(는) 몇십 몇인가?';ans=Math.floor(n/10)+'십 '+(n%10);
+      opts=[ans,(Math.floor(n/10)+1)+'십 '+(n%10),Math.floor(n/10)+'십 '+(n%10+1),String(n)].slice(0,4);
+    }else if(u.includes('덧셈')||u.includes('뺄셈')){
+      const a=r(9),b=r(9);if(r(2)>1){q=a+' + '+b+' = ?';ans=String(a+b)}else{const s=a+b;q=s+' - '+b+' = ?';ans=String(a)}
+      opts=new Set([ans]);while(opts.size<4)opts.add(String(r(18)));
+    }else if(u.includes('모양')){
+      q='동그라미(원) 모양은 어느 것?';ans='○';opts=['○','△','□','☆'];
+    }else if(u.includes('길이')){
+      q='더 긴 것은?';ans='연필 한 자루(약 18cm)';opts=['연필 한 자루(약 18cm)','지우개(약 3cm)','클립(약 3cm)','동전(약 2cm)'];
+    }else{ // 시계·규칙
+      if(r(2)>1){q='시계에서 짧은 바늘이 가리키는 것은?';ans='시(시간)';opts=['시(시간)','분','초','날짜']}
+      else{q='2, 4, 6, 8, □ 에서 □에 알맞은 수는?';ans='10';opts=['10','9','12','7']}
+    }
+  }
+  // ---- 2학년 ----
+  else if(grade===2){
+    if(u.includes('세 자리')){
+      const n=r(800)+100;q=n+'에서 백의 자리 숫자는?';ans=String(Math.floor(n/100));
+      opts=new Set([ans,String(Math.floor(n/10)%10),String(n%10),String(Math.floor(n/10))]);
+    }else if(u.includes('덧셈')||u.includes('뺄셈')){
+      const a=r(40)+20,b=r(30)+10;if(r(2)>1){q=a+' + '+b+' = ?';ans=String(a+b)}else{q=a+' - '+b+' = ?';ans=String(a-b)}
+      opts=new Set([ans]);while(opts.size<4)opts.add(String(r(90)+10));
+    }else if(u.includes('곱셈구구')||u.includes('곱셈')){
+      const a=r(8)+2,b=r(8)+2;q=a+' × '+b+' = ?';ans=String(a*b);
+      opts=new Set([ans]);while(opts.size<4)opts.add(String(r(80)+4));
+    }else if(u.includes('길이')||u.includes('시간')){
+      if(r(2)>1){q='1m = □ cm';ans='100';opts=['100','10','1000','50']}
+      else{q='1시간 = □ 분';ans='60';opts=['60','30','100','24']}
+    }else if(u.includes('도형')||u.includes('규칙')){
+      q='정사각형의 변의 개수는?';ans='4';opts=['4','3','5','6'];
+    }else{ // 표와 그래프
+      q='표를 그래프로 나타낼 때 주로 쓰는 것은?';ans='막대그래프';opts=['막대그래프','나침반','저울','시계'];
+    }
+  }
+  // ---- 3학년 ----
+  else if(grade===3){
+    if(u.includes('큰 수')){
+      const n=r(9000)+1000;q=n+'을(를) 읽어 보세요. 만의 자리 숫자는? (예: 2345 → 0)';
+      const man=Math.floor(n/10000);ans=String(man);
+      opts=new Set([ans,String(Math.floor(n/1000)%10),String(Math.floor(n/100)%10),'1']);
+    }else if(u.includes('덧셈')||u.includes('뺄셈')){
+      const a=r(400)+100,b=r(200)+50;q=a+(r(2)>1?' + ':' - ')+b+' = ?';ans=String(q.includes('+')?a+b:a-b);
+      opts=new Set([ans]);while(opts.size<4)opts.add(String(r(600)+50));
+    }else if(u.includes('곱셈')||u.includes('나눗셈')){
+      if(r(2)>1){const a=r(20)+5,b=r(8)+2;q=a+' × '+b+' = ?';ans=String(a*b)}
+      else{const b=r(8)+2,ansN=r(12)+2;q=(ansN*b)+' ÷ '+b+' = ?';ans=String(ansN)}
+      opts=new Set([ans]);while(opts.size<4)opts.add(String(r(100)+5));
+    }else if(u.includes('분수')||u.includes('소수')){
+      if(r(2)>1){q='1/2 와 같은 크기의 분수는?';ans='2/4';opts=['2/4','1/3','2/3','1/4']}
+      else{q='0.5 와 같은 분수는?';ans='1/2';opts=['1/2','1/5','5/1','2/5']}
+    }else if(u.includes('원')||u.includes('평면도형')){
+      q='원의 중심에서 둘레까지의 선분은?';ans='반지름';opts=['반지름','지름','현','호'];
+    }else if(u.includes('길이')||u.includes('들이')||u.includes('무게')){
+      const t=r(3);if(t===1){q='1kg = □ g';ans='1000';opts=['1000','100','10','500']}
+      else if(t===2){q='1L = □ mL';ans='1000';opts=['1000','100','10','500']}
+      else{q='1km = □ m';ans='1000';opts=['1000','100','10','10000']}
+    }else{ // 자료 정리
+      q='자료를 표로 정리할 때 필요한 것은?';ans='분류 기준';opts=['분류 기준','색깔만','크기만','이름만'];
+    }
+  }
+  // ---- 4학년 ----
+  else if(grade===4){
+    if(u.includes('각도')||u.includes('큰 수')){
+      if(u.includes('각도')||r(2)>1){q='직각은 몇 도인가?';ans='90';opts=['90','180','45','60']}
+      else{const n=r(90)+10;q=n+'0000 은 얼마인가? (만 단위)';ans=n+'만';opts=[n+'만',n+'천',n+'억',String(n)]}
+    }else if(u.includes('곱셈')||u.includes('나눗셈')){
+      const a=r(40)+10,b=r(8)+2;if(r(2)>1){q=a+' × '+b+' = ?';ans=String(a*b)}
+      else{q=(a*b)+' ÷ '+b+' = ?';ans=String(a)}
+      opts=new Set([ans]);while(opts.size<4)opts.add(String(r(300)+20));
+    }else if(u.includes('분수')&&u.includes('덧셈')||u.includes('분수')&&u.includes('뺄셈')){
+      const d=pick([2,3,4,5,6,8]);const a=r(d-1),b=r(d-1);
+      if(r(2)>1){const[n,dd]=simp(a+b,d);q=a+'/'+d+' + '+b+'/'+d+' = ?';ans=fracStr(n,dd)}
+      else{const x=Math.max(a,b),y=Math.min(a,b);const[n,dd]=simp(x-y,d);q=x+'/'+d+' - '+y+'/'+d+' = ?';ans=fracStr(n,dd)}
+      opts=new Set([ans]);while(opts.size<4)opts.add(fracStr(r(8),r(6)+2));
+    }else if(u.includes('소수')){
+      const a=(r(20)+1)/10,b=(r(20)+1)/10;
+      if(r(2)>1){q=a+' + '+b+' = ?';ans=String(Math.round((a+b)*10)/10)}
+      else{const x=Math.max(a,b),y=Math.min(a,b);q=x+' - '+y+' = ?';ans=String(Math.round((x-y)*10)/10)}
+      opts=new Set([ans]);while(opts.size<4)opts.add(String(Math.round((r(40)/10)*10)/10));
+    }else if(u.includes('삼각형')||u.includes('사각형')){
+      q='삼각형의 세 각의 합은?';ans='180°';opts=['180°','90°','360°','270°'];
+    }else if(u.includes('다각형')){
+      q='정오각형의 변의 개수는?';ans='5';opts=['5','4','6','8'];
+    }else{ // 꺾은선그래프
+      q='시간에 따라 변하는 자료를 나타내기에 알맞은 그래프는?';ans='꺾은선그래프';opts=['꺾은선그래프','원그래프','그림그래프','나침반'];
+    }
+  }
+  // ---- 5학년 ----
+  else if(grade===5){
+    if(u.includes('혼합 계산')){
+      const a=r(8)+2,b=r(8)+2,c=r(9)+1;q=a+' × '+b+' + '+c+' = ?';ans=String(a*b+c);
+      opts=new Set([ans]);while(opts.size<4)opts.add(String(r(80)+5));
+    }else if(u.includes('약수')||u.includes('배수')){
+      if(u.includes('약수')||r(2)>1){const n=12;q=n+'의 약수가 아닌 것은?';ans='5';opts=['5','1','2','3','4','6','12'].filter((x,i,a)=>a.indexOf(x)===i).slice(0,4)}
+      else{q='3의 배수인 것은?';ans='15';opts=['15','14','16','13']}
+    }else if(u.includes('약분')||u.includes('통분')){
+      if(u.includes('약분')||r(2)>1){q='4/8 을 약분하면?';ans='1/2';opts=['1/2','2/4','4/8','2/8']}
+      else{q='1/2 와 1/3 의 통분모로 알맞은 것은?';ans='6';opts=['6','5','4','3']}
+    }else if(u.includes('분수의 덧셈')||u.includes('분수의 뺄셈')){
+      const a=1,b=2,c=1,d=3;const[n,dd]=simp(a*d+c*b,b*d);q='1/2 + 1/3 = ?';ans=fracStr(n,dd);
+      opts=new Set([ans,'2/5','1/5','2/3']);
+    }else if(u.includes('분수의 곱셈')){
+      const a=r(4)+1,b=r(5)+2,c=r(4)+1,d=r(5)+2;const[n,dd]=simp(a*c,b*d);
+      q=a+'/'+b+' × '+c+'/'+d+' = ?';ans=fracStr(n,dd);
+      opts=new Set([ans]);while(opts.size<4)opts.add(fracStr(r(12),r(8)+2));
+    }else if(u.includes('소수의 곱셈')){
+      const a=(r(15)+2)/10,b=r(8)+2;const res=Math.round(a*b*100)/100;
+      q=a+' × '+b+' = ?';ans=String(res);
+      opts=new Set([ans]);while(opts.size<4)opts.add(String(Math.round((res+r(5)-2)*10)/10));
+    }else if(u.includes('어림')||u.includes('범위')){
+      const n=r(800)+200;const place=100;const rounded=Math.round(n/place)*place;
+      q=n+'을(를) 백의 자리에서 반올림하면?';ans=String(rounded);
+      opts=new Set([ans,String(Math.floor(n/place)*place),String(Math.ceil(n/place)*place),String(n)]);
+    }else if(u.includes('합동')||u.includes('대칭')){
+      q='합동인 도형의 설명으로 옳은 것은?';ans='모양과 크기가 같다';
+      opts=['모양과 크기가 같다','넓이만 같다','각만 같다','둘레만 같다'];
+    }else if(u.includes('직육면체')){
+      const l=r(6)+2,w=r(6)+2,h=r(6)+2;
+      if(r(2)>1){q='가로 '+l+', 세로 '+w+', 높이 '+h+'인 직육면체 부피는?';ans=String(l*w*h);
+        opts=new Set([ans,String(l*w),String(2*(l*w+w*h+h*l)),String(l+w+h)])}
+      else{q='직육면체의 면의 개수는?';ans='6';opts=['6','4','8','12']}
+    }else if(u.includes('평균')||u.includes('가능성')){
+      if(r(2)>1){const arr=[r(8)+2,r(8)+2,r(8)+2,r(8)+2];const avg=arr.reduce((s,x)=>s+x,0)/4;
+        q=arr.join(', ')+'의 평균은?';ans=String(Math.round(avg*10)/10);
+        opts=new Set([ans,String(arr[0]),String(Math.max(...arr)),String(arr.reduce((s,x)=>s+x,0))])}
+      else{q='동전을 한 번 던질 때 앞면이 나올 가능성은?';ans='1/2';opts=['1/2','1/3','1/4','1']}
+    }else{ // 다각형 둘레와 넓이
+      const s=r(8)+3;q='한 변의 길이가 '+s+'cm인 정사각형의 넓이는?';ans=String(s*s)+'cm²';
+      opts=new Set([ans,String(4*s)+'cm',String(s*2)+'cm²',String(s)+'cm²']);
+    }
+  }
+  // ---- 6학년 ----
+  else{
+    if(u.includes('분수의 나눗셈')){
+      // a/b ÷ c/d = a/b × d/c
+      const a=r(4)+1,b=r(5)+2,c=r(3)+1,d=r(5)+2;const[n,dd]=simp(a*d,b*c);
+      q=a+'/'+b+' ÷ '+c+'/'+d+' = ?';ans=fracStr(n,dd);
+      opts=new Set([ans]);while(opts.size<4)opts.add(fracStr(r(12),r(8)+2));
+    }else if(u.includes('소수의 나눗셈')){
+      const b=r(5)+2,ansN=(r(20)+2)/2;const a=Math.round(ansN*b*10)/10;
+      q=a+' ÷ '+b+' = ?';ans=String(ansN);
+      opts=new Set([ans]);while(opts.size<4)opts.add(String(Math.round((ansN+r(5)-2)*10)/10));
+    }else if(u.includes('비와 비율')||u.includes('비율')){
+      q='2:4 와 같은 비는?';ans='1:2';opts=['1:2','2:3','3:4','1:3'];
+    }else if(u.includes('비례')){
+      q='x:3 = 4:6 일 때 x는?';ans='2';opts=['2','3','4','1'];
+    }else if(u.includes('각기둥')||u.includes('각뿔')){
+      if(u.includes('각뿔')||r(2)>1){q='삼각뿔의 면의 개수는?';ans='4';opts=['4','3','5','6']}
+      else{q='사각기둥의 밑면의 모양은?';ans='사각형';opts=['사각형','삼각형','원','오각형']}
+    }else if(u.includes('원의 넓이')){
+      const rr=r(6)+2;q='반지름이 '+rr+'cm인 원의 넓이는? (π=3.14)';ans=String(Math.round(3.14*rr*rr*100)/100);
+      opts=new Set([ans,String(Math.round(3.14*2*rr*100)/100),String(rr*rr),String(2*rr)]);
+    }else if(u.includes('원기둥')||u.includes('원뿔')||u.includes('구')){
+      q='구의 특징으로 옳은 것은?';ans='모든 단면이 원일 수 있다';
+      opts=['모든 단면이 원일 수 있다','모서리가 있다','꼭짓점이 있다','밑면이 있다'];
+    }else if(u.includes('부피')||u.includes('겉넓이')){
+      const l=r(5)+2,w=r(5)+2,h=r(5)+2;
+      if(r(2)>1){q='가로 '+l+', 세로 '+w+', 높이 '+h+' 직육면체 부피는?';ans=String(l*w*h);
+        opts=new Set([ans,String(2*(l*w+w*h+h*l)),String(l*w),String(l+w+h)])}
+      else{q='가로 '+l+', 세로 '+w+', 높이 '+h+' 직육면체 겉넓이는?';ans=String(2*(l*w+w*h+h*l));
+        opts=new Set([ans,String(l*w*h),String(l*w),String(2*(l+w+h))])}
+    }else if(u.includes('그래프')){
+      q='전체에서 부분이 차지하는 비율을 나타내기 좋은 그래프는?';ans='원그래프';
+      opts=['원그래프','꺾은선그래프','막대그래프','그림그래프'];
+    }else{ // 입체도형
+      q='직육면체의 꼭짓점 개수는?';ans='8';opts=['8','6','12','4'];
+    }
+  }
+
+  if(Array.isArray(opts))opts=opts.map(String);
+  else opts=[...opts].map(String);
+  while(opts.length<4)opts.push(String(r(50)));
+  // unique
+  opts=[...new Set(opts)].slice(0,4);
+  while(opts.length<4)opts.push(String(r(50)+opts.length));
+  if(!opts.includes(String(ans)))opts[0]=String(ans);
+  opts=opts.sort(()=>Math.random()-.5);
+  return{q,ans:String(ans),opts,unitName:u};
+}
+
+function genMath(g){
+  const units=MATH_CURRICULUM[g]||MATH_CURRICULUM[1];
+  const unitName=units[Math.floor(Math.random()*units.length)];
+  return genMathByUnit(g, unitName);
+}
+function genMathAdv(g){
+  // 심화: 같은 학년 단원 중 랜덤, 메타에 심화 표시
+  const res=genMath(g);
+  res.unitName=(res.unitName||'')+' (심화)';
+  return res;
+}
+
+const BANK={
+kor:{
+1:[
+{q:'다음 중 받침이 있는 글자는?',opts:['가','나','닭','마'],ans:'닭'},
+{q:'‘사과’의 첫소리 자음은?',opts:['ㅅ','ㅇ','ㄱ','ㅂ'],ans:'ㅅ'},
+{q:'다음 중 모음이 아닌 것은?',opts:['ㅏ','ㅓ','ㄱ','ㅗ'],ans:'ㄱ'},
+{q:'‘친구’와 뜻이 비슷한 말은?',opts:['적','동무','선생님','가족'],ans:'동무'},
+{q:'‘예쁘다’의 반대말은?',opts:['아름답다','못생기다','귀엽다','잘생기다'],ans:'못생기다'},
+{q:'문장에서 마침표(.)를 쓰는 곳은?',opts:['질문 끝','느낌 끝','평서문 끝','호칭 뒤'],ans:'평서문 끝'}
+],
+2:[
+{q:'다음 중 된소리가 있는 낱말은?',opts:['가방','딸기','연필','교실'],ans:'딸기'},
+{q:'‘ㅂ’ 받침이 있는 글자는?',opts:['산','밥','강','달'],ans:'밥'},
+{q:'다음 중 높임 표현은?',opts:['밥 먹어','진지 드세요','물 마셔','책 봐'],ans:'진지 드세요'},
+{q:'‘빨리’는 어떤 품사에 가깝나?',opts:['명사','동사','부사','형용사'],ans:'부사'},
+{q:'직유법이 사용된 문장은?',opts:['그는 사자다','눈이 꽃처럼 내린다','바람은 분다','나는 달린다'],ans:'눈이 꽃처럼 내린다'},
+{q:'다음 중 올바른 띄어쓰기는?',opts:['할수있다','할 수 있다','할수 있다','할 수있다'],ans:'할 수 있다'}
+],
+3:[
+{q:'주어와 서술어가 모두 있는 문장은?',opts:['학교에서','나는 달린다','예쁜 꽃','빨리'],ans:'나는 달린다'},
+{q:'맞춤법이 올바른 것은?',opts:['되요','돼요','되여','되여요'],ans:'돼요'},
+{q:'은유법이 사용된 문장은?',opts:['별이 등불이다','별이 등불처럼 빛난다','별이 보인다','별이 많다'],ans:'별이 등불이다'},
+{q:'다음 중 속담은?',opts:['가는 말이 고와야 오는 말이 곱다','오늘은 월요일이다','나는 학생이다','책을 읽자'],ans:'가는 말이 고와야 오는 말이 곱다'},
+{q:'피동 표현이 있는 문장은?',opts:['문을 연다','문이 열린다','문을 닫는다','문을 본다'],ans:'문이 열린다'},
+{q:'관용 표현 ‘발이 넓다’의 의미는?',opts:['발이 크다','아는 사람이 많다','걸음이 빠르다','신발이 많다'],ans:'아는 사람이 많다'}
+],
+4:[
+{q:'논설문에서 주장의 설득력을 높이는 방법은?',opts:['근거와 사례 제시','느낌만 쓰기','제목만 크게','그림만 넣기'],ans:'근거와 사례 제시'},
+{q:'다음 중 역설적 표현은?',opts:['고요한 외침','빨간 사과','빠른 자동차','높은 산'],ans:'고요한 외침'},
+{q:'다음 중 올바른 문장은?',opts:['안 돼요','않 돼요','않돼요','안돼요'],ans:'안 돼요'},
+{q:'글의 짜임 중 ‘처음-중간-끝’은?',opts:['삼단 구성','이단 구성','사단 구성','무단 구성'],ans:'삼단 구성'},
+{q:'다음 중 올바른 외래어 표기는?',opts:['쥬스','주스','즈스','쥬쓰'],ans:'주스'},
+{q:'토론에서 상대를 존중하는 태도는?',opts:['끝까지 듣고 근거로 반박','중간에 끊기','인신공격','무시하기'],ans:'끝까지 듣고 근거로 반박'}
+],
+5:[
+{q:'‘일석이조’의 뜻은?',opts:['한 번에 두 가지 이익','돌을 던짐','조를 나눔','하루 종일 쉼'],ans:'한 번에 두 가지 이익'},
+{q:'수동태 문장은?',opts:['경찰이 범인을 잡았다','범인이 경찰에게 잡혔다','범인이 달렸다','경찰이 왔다'],ans:'범인이 경찰에게 잡혔다'},
+{q:'미디어 자료를 볼 때 주의할 점은?',opts:['출처와 의도 확인','무조건 믿기','제목만 보기','광고만 보기'],ans:'출처와 의도 확인'},
+{q:'올바른 문장은?',opts:['제가 도와드리겠습니다','제가 도와 드리겠습니다','제가 도와드리겟습니다','제가 도와 드리겟습니다'],ans:'제가 도와드리겠습니다'},
+{q:'비유적 표현의 효과가 아닌 것은?',opts:['이미지를 생생하게 함','감정을 전달함','사실만 건조하게 나열함','인상을 깊게 남김'],ans:'사실만 건조하게 나열함'},
+{q:'문장 성분 분석이 바른 것은?',opts:['나는(주어) 책을(목적어) 읽는다(서술어)','나는(서술어) 책을(주어) 읽는다(목적어)','나는(목적어) 책을(주어) 읽는다(서술어)','나는(관형어) 책을(부사어) 읽는다(서술어)'],ans:'나는(주어) 책을(목적어) 읽는다(서술어)'}
+],
+6:[
+{q:'비판적으로 글을 읽는다는 것은?',opts:['글의 주장과 근거를 따져 읽기','무조건 반대하기','글자만 세기','소리 내어 읽기'],ans:'글의 주장과 근거를 따져 읽기'},
+{q:'‘조삼모사’의 의미는?',opts:['눈앞의 차이만 알고 결과는 같음을 모름','아침에 세 개','저녁에 네 개','원숭이 이야기'],ans:'눈앞의 차이만 알고 결과는 같음을 모름'},
+{q:'올바른 표기는?',opts:['왠지','웬지','왠 지','웬 지'],ans:'왠지'},
+{q:'자연스러운 피동 표현은?',opts:['문이 열린다','문이 열어진다','문이 열어지다','문이 열리다가'],ans:'문이 열린다'},
+{q:'시에서 운율 요소가 아닌 것은?',opts:['반복','운','리듬','각주'],ans:'각주'},
+{q:'주장하는 글에 꼭 필요한 것은?',opts:['근거','그림','제목만','느낌'],ans:'근거'}
+]
+},
+soc:{
+1:[
+{q:'우리 가족을 나타내는 말로 알맞은 것은?',opts:['이웃','가족','친구','선생님'],ans:'가족'},
+{q:'학교 안에서 지켜야 할 약속은?',opts:['규칙','장난','싸움','소란'],ans:'규칙'},
+{q:'우리나라의 수도는?',opts:['부산','서울','대구','인천'],ans:'서울'},
+{q:'계절이 아닌 것은?',opts:['봄','여름','월요일','겨울'],ans:'월요일'},
+{q:'동네에서 볼 수 있는 공공기관이 아닌 것은?',opts:['경찰서','소방서','놀이터 미끄럼틀','우체국'],ans:'놀이터 미끄럼틀'},
+{q:'교통안전을 위해 길을 건널 때  comm는 것은?',opts:['횡단보도','차도 한가운데','고속도로','기차선로'],ans:'횡단보도'}
+],
+2:[
+{q:'지도에서 위를 가리키는 방향은?',opts:['남쪽','북쪽','동쪽','서쪽'],ans:'북쪽'},
+{q:'우리나라를 둘러싼 바다가 아닌 것은?',opts:['동해','서해','남해','북극해'],ans:'북극해'},
+{q:'옛날 사람들이 사용한 생활 도구와 관련 깊은 것은?',opts:['스마트폰','질그릇','컴퓨터','자동차'],ans:'질그릇'},
+{q:'마을의 안전을 지키는 사람은?',opts:['경찰관','요리사','가수','운동선수'],ans:'경찰관'},
+{q:'선거에서 투표하는 이유는?',opts:['대표를 뽑기 위해','놀기 위해','숙제하려고','운동하려고'],ans:'대표를 뽑기 위해'},
+{q:'지구본이 보여주는 것은?',opts:['지구 모양','달 모양','태양 모양','별 모양'],ans:'지구 모양'}
+],
+3:[
+{q:'민주주의에서 중요한 가치는?',opts:['독재','자유와 평등','차별','억압'],ans:'자유와 평등'},
+{q:'삼권분립에 포함되지 않는 것은?',opts:['입법','행정','사법','군사'],ans:'군사'},
+{q:'한반도의 위치 특징으로 알맞은 것은?',opts:['섬나라','반도','대륙 한가운데','사막'],ans:'반도'},
+{q:'문화유산 보호가 중요한 이유로 알맞은 것은?',opts:['조상의 지혜와 역사 보존','그냥 예쁘니까','돈이 되니까','외국에 팔려고'],ans:'조상의 지혜와 역사 보존'},
+{q:'시장 경제에서 가격을 결정하는 데 영향을 주는 것은?',opts:['수요와 공급','날씨만','운','제비뽑기'],ans:'수요와 공급'},
+{q:'세계 지도에서 적도가 의미하는 것은?',opts:['지구 가운데 가로선','북극','남극','날짜변경선'],ans:'지구 가운데 가로선'}
+],
+4:[
+{q:'헌법이 보장하는 기본권에 해당하는 것은?',opts:['신체의 자유','무단횡단','폭력','차별'],ans:'신체의 자유'},
+{q:'지방 자치의 예로 알맞은 것은?',opts:['구청장의 정책','대통령 외교','대법원 판결','국회의 법률 제정만'],ans:'구청장의 정책'},
+{q:'산업 혁명 이후 나타난 변화는?',opts:['공장 생산 증가','수렵 채집만','문자 발명','농업 시작'],ans:'공장 생산 증가'},
+{q:'지속 가능한 발전과 관련 깊은 것은?',opts:['환경 보전','무분별한 개발','자원 낭비','오염 방치'],ans:'환경 보전'},
+{q:'세계화의 긍정적 영향으로 볼 수 있는 것은?',opts:['문화 교류 확대','문화 단절','고립','폐쇄'],ans:'문화 교류 확대'},
+{q:'인권 침해 사례로 알맞은 것은?',opts:['강제 노동','자유로운 표현','평등한 교육','공정한 재판'],ans:'강제 노동'}
+],
+5:[
+{q:'대한민국 정부 형태는?',opts:['대통령제','왕정','군사독재','무정부'],ans:'대통령제'},
+{q:'통일 정책의 기본 방향으로 알맞은 것은?',opts:['평화적 통일','무력 통일','무시','대결만'],ans:'평화적 통일'},
+{q:'저출산·고령화 대응과 관련 깊은 것은?',opts:['복지·보육 정책','전쟁','폐쇄','차별'],ans:'복지·보육 정책'},
+{q:'국제 연합(UN)의 주요 목적은?',opts:['세계 평화와 협력','한 나라 이익만','전쟁 조장','무역 독점'],ans:'세계 평화와 협력'},
+{q:'역사 자료 중 1차 자료에 가까운 것은?',opts:['당시 일기·유물','후대 소설','영화','만화'],ans:'당시 일기·유물'},
+{q:'시민의 권리와 함께 강조되는 것은?',opts:['의무와 책임','무책임','방관','무관심'],ans:'의무와 책임'}
+],
+6:[
+{q:'민주 시민에게 필요한 태도는?',opts:['비판적 사고와 참여','무조건 복종','무관심','혐오'],ans:'비판적 사고와 참여'},
+{q:'지구온난화 대응과 관련 깊은 국제 협약은?',opts:['파리협정','전쟁조약','무역금지','영토조약'],ans:'파리협정'},
+{q:'다문화 사회에서 바람직한 자세는?',opts:['상호 존중과 이해','배척','차별','고립'],ans:'상호 존중과 이해'},
+{q:'경제 성장과 분배의 조화와 관련 깊은 것은?',opts:['복지 국가','약육강식','독점','무법'],ans:'복지 국가'},
+{q:'역사 왜곡에 대응하는 바른 태도는?',opts:['사실 확인과 비판','무조건 수용','무시','유포'],ans:'사실 확인과 비판'},
+{q:'지방 분권의 의미로 알맞은 것은?',opts:['지방의 자율성 확대','중앙 독점','무정부','독재'],ans:'지방의 자율성 확대'}
+]
+},
+sci:{
+1:[
+{q:'물이 얼면 무엇이 될까?',opts:['얼음','수증기','흙','불'],ans:'얼음'},
+{q:'식물에 꼭 필요한 것이 아닌 것은?',opts:['빛','물','공기','텔레비전'],ans:'텔레비전'},
+{q:'우리 몸의 뼈 역할로 알맞은 것은?',opts:['몸 지탱','소화만','호흡만','냄새'],ans:'몸 지탱'},
+{q:'낮에 하늘에서 빛나는 것은?',opts:['태양','달','북극성','위성'],ans:'태양'},
+{q:'자석에 붙는 것은?',opts:['철','나무','종이','플라스틱'],ans:'철'},
+{q:'동물이 숨을 쉴 때 필요한 것은?',opts:['산소','돌','흙','불'],ans:'산소'}
+],
+2:[
+{q:'물의 상태 변화가 아닌 것은?',opts:['증발','응결','동결','광합성'],ans:'광합성'},
+{q:'그림자가 생기는 이유는?',opts:['빛이 가려져서','소리가 나서','냄새가 나서','맛이 나서'],ans:'빛이 가려져서'},
+{q:'씨앗이 싹트는 데 필요한 것은?',opts:['물과 알맞은 온도','텔레비전','돌','금속'],ans:'물과 알맞은 온도'},
+{q:'지구를 도는 위성은?',opts:['달','태양','화성','금성'],ans:'달'},
+{q:'전기가 통하는 물질은?',opts:['금속','고무','나무','플라스틱'],ans:'금속'},
+{q:'날씨와 관련 깊은 것은?',opts:['구름과 비','책상','연필','신발'],ans:'구름과 비'}
+],
+3:[
+{q:'광합성이 일어나는 장소는?',opts:['잎','뿌리','꽃','줄기만'],ans:'잎'},
+{q:'물의 끓는점은 약 몇 도인가?',opts:['100℃','0℃','50℃','-10℃'],ans:'100℃'},
+{q:'지구가 태양 주위를 도는 운동은?',opts:['공전','자전','정지','낙하'],ans:'공전'},
+{q:'소리가 전달되는 데 필요한 것은?',opts:['매질(공기 등)','진공만','빛만','전기만'],ans:'매질(공기 등)'},
+{q:'자석의 N극과 S극은?',opts:['서로 끌어당긴다','서로 밀어낸다','변화 없다','녹는다'],ans:'서로 끌어당긴다'},
+{q:'동물의 한살이 순서로 알맞은 것은?',opts:['알→애벌레→번데기→성충','성충→알→번데기','번데기→알','애벌레→성충→알→번데기'],ans:'알→애벌레→번데기→성충'}
+],
+4:[
+{q:'물의 순환에 포함되는 것은?',opts:['증발·응결·강수','광합성만','소화만','호흡만'],ans:'증발·응결·강수'},
+{q:'지층의 나이에 대한 설명으로 알맞은 것은?',opts:['아래층이 대체로 더 오래됨','위층이 항상 더 오래됨','나이 없음','모두 같음'],ans:'아래층이 대체로 더 오래됨'},
+{q:'혼합물 분리 방법이 아닌 것은?',opts:['여과','증발','자석','광합성'],ans:'광합성'},
+{q:'지진이 발생하는 주요 원인은?',opts:['지각 판의 움직임','바람','비','구름'],ans:'지각 판의 움직임'},
+{q:'식물의 뿌리 역할이 아닌 것은?',opts:['물·양분 흡수','몸 지탱','광합성 전담','저장'],ans:'광합성 전담'},
+{q:'열의 이동 방법이 아닌 것은?',opts:['전도','대류','복사','소화'],ans:'소화'}
+],
+5:[
+{q:'태양계 행성 중 지구와 가장 가까운 것은?',opts:['금성','해왕성','토성','명왕성'],ans:'금성'},
+{q:'세포의 기본 단위로 알맞은 말은?',opts:['세포','기관','조직','개체'],ans:'세포'},
+{q:'산성 용액의 성질로 알맞은 것은?',opts:['신맛이 날 수 있음','항상 단맛','아무 맛 없음','짠맛만'],ans:'신맛이 날 수 있음'},
+{q:'에너지 전환의 예로 알맞은 것은?',opts:['전지 → 전구 빛','돌 → 돌','물 → 물','공기 → 공기'],ans:'전지 → 전구 빛'},
+{q:'생태계에서 생산자에 해당하는 것은?',opts:['식물','육식동물','분해자만','사람만'],ans:'식물'},
+{q:'대기 중 산소의 주요 공급원은?',opts:['광합성','화산','자동차','공장'],ans:'광합성'}
+],
+6:[
+{q:'뉴턴의 운동 법칙과 관련 깊은 것은?',opts:['힘과 운동','맛','냄새','색깔'],ans:'힘과 운동'},
+{q:'유전 정보가 담긴 물질은?',opts:['DNA','물','공기','돌'],ans:'DNA'},
+{q:'지구 온난화의 주요 원인 기체는?',opts:['이산화탄소','산소','질소','헬륨'],ans:'이산화탄소'},
+{q:'전기 회로에서 전류의 단위는?',opts:['암페어(A)','볼트만','와트만','옴만'],ans:'암페어(A)'},
+{q:'물질의 상태 변화를 일으키는 주요 요인은?',opts:['온도(열)','색깔','냄새','소리'],ans:'온도(열)'},
+{q:'별의 밝기와 관련 깊은 개념은?',opts:['광도·거리','맛','무게만','냄새'],ans:'광도·거리'}
+]
+},
+eng:{
+1:[
+{q:'“Apple”의 뜻은?',opts:['사과','바나나','포도','딸기'],ans:'사과'},
+{q:'“Hello”의 의미는?',opts:['안녕하세요','잘 가','고마워','미안'],ans:'안녕하세요'},
+{q:'고양이 영어 단어는?',opts:['cat','dog','bird','fish'],ans:'cat'},
+{q:'숫자 1의 영어는?',opts:['one','two','three','four'],ans:'one'},
+{q:'“Thank you”의 뜻은?',opts:['감사합니다','미안합니다','안녕하세요','잘 자요'],ans:'감사합니다'},
+{q:'빨간색 영어는?',opts:['red','blue','green','yellow'],ans:'red'}
+],
+2:[
+{q:'“Book”의 뜻은?',opts:['책','연필','가방','의자'],ans:'책'},
+{q:'“I am a student.”의 뜻은?',opts:['나는 학생이다','나는 선생님이다','나는 간다','나는 먹는다'],ans:'나는 학생이다'},
+{q:'개 영어 단어는?',opts:['dog','cat','pig','cow'],ans:'dog'},
+{q:'“Good morning”은 언제 쓰나?',opts:['아침 인사','저녁 인사','작별 인사','사과할 때'],ans:'아침 인사'},
+{q:'파란색 영어는?',opts:['blue','red','black','white'],ans:'blue'},
+{q:'“School”의 뜻은?',opts:['학교','집','공원','병원'],ans:'학교'}
+],
+3:[
+{q:'“She is happy.”에서 happy의 품사에 가까운 것은?',opts:['형용사','동사','명사','전치사'],ans:'형용사'},
+{q:'“Where is the library?”의 뜻은?',opts:['도서관이 어디에 있나요?','도서관이 뭔가요?','도서관에 갑시다','도서관이 큽니다'],ans:'도서관이 어디에 있나요?'},
+{q:'과거형으로 알맞은 것은?',opts:['went','go','goes','going'],ans:'went'},
+{q:'“How old are you?”의 뜻은?',opts:['몇 살이에요?','어디 살아요?','이름이 뭐예요?','뭐 해요?'],ans:'몇 살이에요?'},
+{q:'복수형이 바른 것은?',opts:['books','bookes','bookies','book'],ans:'books'},
+{q:'“I like apples.”의 뜻은?',opts:['나는 사과를 좋아한다','나는 사과를 싫어한다','사과가 있다','사과를 사라'],ans:'나는 사과를 좋아한다'}
+],
+4:[
+{q:'“He didn’t go to school.”의 뜻은?',opts:['그는 학교에 가지 않았다','그는 학교에 갔다','그는 학교에 갈 것이다','그는 학생이다'],ans:'그는 학교에 가지 않았다'},
+{q:'비교급이 바른 것은?',opts:['bigger','more big','bigest','biger'],ans:'bigger'},
+{q:'“What time is it?”의 뜻은?',opts:['지금 몇 시예요?','어디예요?','누구예요?','왜요?'],ans:'지금 몇 시예요?'},
+{q:'전치사로 알맞은 것은?',opts:['in','happy','run','quickly'],ans:'in'},
+{q:'“There are many books.”의 뜻은?',opts:['책이 많다','책이 없다','책을 읽는다','책을 산다'],ans:'책이 많다'},
+{q:'의문문이 바른 것은?',opts:['Do you like pizza?','You like pizza?','Like you pizza?','Pizza you like?'],ans:'Do you like pizza?'}
+],
+5:[
+{q:'“If it rains, I will stay home.”의 뜻은?',opts:['비가 오면 집에 있을 것이다','비가 와서 집에 있었다','비가 온다','집에 있다'],ans:'비가 오면 집에 있을 것이다'},
+{q:'수동태로 알맞은 것은?',opts:['The book was written by her.','She written the book.','The book writing.','Book was write.'],ans:'The book was written by her.'},
+{q:'“Although he was tired, he finished the work.”의 접속어 역할은?',opts:['양보','원인','결과','시간'],ans:'양보'},
+{q:'관계대명사가 쓰인 문장은?',opts:['This is the book that I bought.','I buy book.','Book is good.','I am student.'],ans:'This is the book that I bought.'},
+{q:'“She has lived here for 5 years.”의 시제는?',opts:['현재완료','과거','미래','현재진행'],ans:'현재완료'},
+{q:'간접화법이 바른 것은?',opts:['He said that he was busy.','He said he is busy yesterday.','He say he busy.','He said he are busy.'],ans:'He said that he was busy.'}
+],
+6:[
+{q:'“Not only A but also B”의 의미는?',opts:['A뿐만 아니라 B도','A만','B만','A 또는 B'],ans:'A뿐만 아니라 B도'},
+{q:'가정법 과거가 쓰인 문장은?',opts:['If I were you, I would study more.','I am you.','I will study.','I studied.'],ans:'If I were you, I would study more.'},
+{q:'“The more you practice, the better you get.”의 구조는?',opts:['The 비교급~, the 비교급~','단순 비교','최상급','현재완료'],ans:'The 비교급~, the 비교급~'},
+{q:'분사구문이 쓰인 문장은?',opts:['Walking down the street, I met her.','I walk street.','She is walk.','Meet her street.'],ans:'Walking down the street, I met her.'},
+{q:'“It is important to study English.”에서 to study의 역할은?',opts:['진주어(명사적 용법)','형용사','부사만','전치사'],ans:'진주어(명사적 용법)'},
+{q:'강조 구문이 쓰인 문장은?',opts:['It was John who broke the window.','John break window.','Window broken.','John is window.'],ans:'It was John who broke the window.'}
+]
+}
+};
+
+function pickFromBank(subject,g){
+  const byGrade=BANK[subject];
+  if(!byGrade)return null;
+  const list=byGrade[g]||byGrade[1]||Object.values(byGrade)[0];
+  if(!list||!list.length)return null;
+  const item=list[Math.floor(Math.random()*list.length)];
+  const unit=Math.random()<0.5?1:2; // 단원 랜덤 표시용
+  return{q:item.q,ans:item.ans,opts:item.opts.slice().sort(()=>Math.random()-.5),unit};
+}
+
+function nextQ(){
+  if(state!=='playing')return;
+  const adv=subj==='math'&&me.qa>0&&(me.qa+1)%4===0;
+  let g, unitLabel='';
+  if(subj==='math'){
+    g=adv?genMathAdv(grade):genMath(grade);
+    if(!g.opts){
+      const o=new Set([g.ans]);
+      while(o.size<4){const w=String(+g.ans+Math.floor(Math.random()*11)-5);if(+w>=0&&isFinite(+w))o.add(w)}
+      g.opts=[...o].sort(()=>Math.random()-.5);
+    }
+    unitLabel=g.unitName||'수학';
+  }else{
+    g=pickFromBank(subj,grade);
+    if(!g)g=pickFromBank('kor',1);
+    unitLabel=(g.unit||(Math.random()<0.5?1:2))+'단원';
+  }
+  cur={...g,adv};
+  $('qmeta').textContent=subjName(subj)+' · '+grade+'학년 · '+unitLabel+(adv?' · 심화':'');
+  $('q').textContent=cur.q+'  ('+(adv?'1,000':'100')+'원)';
+  const A=$('opts');A.textContent='';
+  cur.opts.forEach(v=>{const b=h('button','ans',v);b.onclick=()=>answer(v,b);A.append(b)});
+  upd();
+}
+
+function upd(){
+  $('bh').textContent='힌트 ('+me.hint+')';
+  $('bs').textContent='건너뛰기 ('+me.skip+')';
+  $('bd').textContent=me.dbl>0?'더블 점수 '+me.dbl+'문제 남음':'';
+  $('bd').style.display=me.dbl>0?'inline-block':'none';
+  $('sc').textContent=fmt(me.score);
+  $('lvtxt').textContent='Lv.'+me.lv+(me.rb?' · 환생 '+me.rb+'회':'');
+  $('bh').disabled=me.hint<1;$('bs').disabled=me.skip<1;
+}
+function answer(v,b){
+  if(lock||!cur)return;lock=1;
+  const ok=String(v)===String(cur.ans);me.qa++;
+  if(ok){
+    me.right++;
+    me.score+=(cur.adv?1000:100)*(me.dbl>0?2:1);
+    if(me.dbl>0)me.dbl--;
+    addExp(cur.adv?50:10);
+  }
+  b.style.background=ok?'#3f6b4a':'#8c3a35';b.style.color='#fff';b.style.borderColor='transparent';
+  upd();dirty=1;
+  tx({t:'upd',s:pub()});
+  tx({t:'log',q:(cur.adv?'[심화] ':'')+cur.q+' → '+v,ok});
+  setTimeout(()=>{
+    if(state!=='playing'){lock=0;return}
+    if(ok&&me.right%5===0)$('modal').classList.remove('hide');
+    else{lock=0;nextQ()}
+  },650);
+}
+function ab(k){me[k]+=k==='hint'?2:k==='skip'?1:3;$('modal').classList.add('hide');lock=0;nextQ()}
+function hint(){
+  if(me.hint<1||lock)return;me.hint--;
+  let n=0;
+  [...$('opts').children].forEach(b=>{if(String(b.textContent)!==String(cur.ans)&&n<2){b.disabled=true;b.style.opacity='.3';n++}});
+  upd();
+}
+function skip(){if(me.skip<1||lock)return;me.skip--;nextQ()}
+
+/* ===== 총기 (사진 기반 확장) ===== */
+const GUNS=[
+  {n:'Glock 17',p:0,dmg:11,rate:3.2,pel:1,spr:.018,pen:1,auto:0,len:20,desc:'기본 권총 · 안정적 단발',cat:'HG'},
+  {n:'MP5',p:2500,dmg:8,rate:12,pel:1,spr:.06,pen:1,auto:1,len:32,desc:'기관단총 · 빠른 연사',cat:'SMG'},
+  {n:'M870',p:7000,dmg:10,rate:1.3,pel:8,spr:.3,pen:1,auto:0,len:40,desc:'산탄총 · 근거리 압도',cat:'SG'},
+  {n:'M4A1',p:16000,dmg:17,rate:8.5,pel:1,spr:.035,pen:2,auto:1,len:44,desc:'돌격소총 · 만능 균형',cat:'AR'},
+  {n:'AK-47',p:18000,dmg:20,rate:7,pel:1,spr:.05,pen:2,auto:1,len:46,desc:'돌격소총 · 높은 화력',cat:'AR'},
+  {n:'AWM',p:45000,dmg:95,rate:.9,pel:1,spr:0,pen:5,auto:0,len:60,desc:'저격소총 · 한 발 필살',cat:'SR'},
+  {n:'M249',p:80000,dmg:14,rate:14,pel:1,spr:.08,pen:2,auto:1,len:50,desc:'기관총 · 지속 화력',cat:'MG'},
+  {n:'Minigun',p:150000,dmg:13,rate:24,pel:1,spr:.1,pen:1,auto:1,len:48,desc:'특수 · 압도적 연사',cat:'SP'}
+];
+const ABS=[
+  {k:'spd',n:'이동 속도',d:'레벨당 이동 속도 +8%',b:800},
+  {k:'hp',n:'최대 체력',d:'레벨당 체력 +20',b:600},
+  {k:'dmg',n:'공격력',d:'레벨당 피해 +10%',b:1500},
+  {k:'rof',n:'연사력',d:'레벨당 연사 +8%',b:1500},
+  {k:'gold',n:'획득 금액',d:'좀비 처치 금액 +10%',b:2500},
+  {k:'exp',n:'경험치',d:'경험치 획득 +10%',b:2000}
+];
+const need=l=>8+l;
+const smul=()=>(1+14*(me.lv-1)/999)*(1+.08*me.up.spd);
+const mhp=()=>100+20*me.up.hp;
+const rbm=()=>Math.min(Math.pow(2,me.rb),1e15);
+
+function addExp(x){
+  me.exp+=x*(1+.1*me.up.exp)*rbm();
+  let u=0;
+  while(me.lv<1000&&me.exp>=need(me.lv)){me.exp-=need(me.lv);me.lv++;u++}
+  if(me.lv>=1000)me.exp=0;
+  if(u){lvfx=1.5;hp=mhp()}
+  dirty=1;
+}
+
+function gunCv(i,w,hh){return mk(w,hh,g=>{g.translate(w/2-GUNS[i].len/2,hh/2);drawGun(g,i,1.35)})}
+
+function shopGun(){
+  const B=$('gs');B.textContent='';
+  const hdr=h('div','shop-header');
+  hdr.append(h('h3',0,'총 상점'));
+  hdr.append(h('span','badge gold','보유 '+fmt(me.score)+'원'));
+  B.append(hdr);
+  const G=h('div','grid');
+  GUNS.forEach((g,i)=>{
+    const own=me.own.includes(i),on=me.gun===i;
+    const d=h('div','item'+(on?' equipped':own?' owned':''));
+    d.append(gunCv(i,220,52));
+    d.append(h('div','nm',g.n+(on?' ✓':'')));
+    d.append(h('div','st',g.desc+'\n피해 '+g.dmg+(g.pel>1?' ×'+g.pel:'')+' · 연사 '+g.rate+'/s · 관통 '+g.pen));
+    const b=h('button',on?'x':'',on?'장착 중':own?'장착':fmt(g.p)+'원 구매');
+    b.disabled=on;if(own&&!on)b.className='primary';
+    b.onclick=()=>{
+      if(own)me.gun=i;
+      else if(me.score>=g.p){me.score-=g.p;me.own.push(i);me.gun=i}
+      else return note('금액이 부족합니다.');
+      savePf();upd();dirty=1;shopGun();
+    };
+    d.append(b);G.append(d);
+  });
+  B.append(G);
+}
+
+function shopAb(){
+  const B=$('ab2');B.textContent='';
+  const hdr=h('div','shop-header');
+  hdr.append(h('h3',0,'능력 상점'));
+  hdr.append(h('span','badge gold','보유 '+fmt(me.score)+'원'));
+  B.append(hdr);
+  B.append(h('p','hint-text','능력은 환생해도 유지됩니다 · 최대 Lv.20'));
+  const G=h('div','grid');
+  ABS.forEach(a=>{
+    const lv=me.up[a.k],cost=Math.floor(a.b*Math.pow(1.5,lv));
+    const d=h('div','item');
+    d.append(h('div','nm',a.n+' · Lv.'+lv+'/20'));
+    d.append(h('div','st',a.d));
+    const bar=h('div','bar'),i=h('i');i.style.width=(lv*5)+'%';bar.append(i);d.append(bar);
+    const b=h('button',lv>=20?'x':'',lv>=20?'최대 레벨':fmt(cost)+'원 강화');
+    b.disabled=lv>=20;if(lv<20)b.className='primary';
+    b.onclick=()=>{
+      if(me.score<cost)return note('금액이 부족합니다.');
+      me.score-=cost;me.up[a.k]++;if(a.k==='hp')hp=mhp();
+      savePf();upd();dirty=1;shopAb();
+    };
+    d.append(b);G.append(d);
+  });
+  B.append(G);
+}
+
+function shopGr(){
+  const B=$('gr');B.textContent='';
+  B.append(h('h3',0,'성장 / 환생'));
+  const box=h('div','lv-display');
+  const lvRow=h('div',0);lvRow.style.cssText='display:flex;align-items:baseline;gap:12px';
+  lvRow.append(h('span','lv-num','Lv.'+me.lv));
+  if(me.rb>0)lvRow.append(h('span','badge gold','환생 '+me.rb+'회'));
+  box.append(lvRow);
+  const bar=h('div','bar');bar.style.margin='12px 0 6px';
+  const bi=h('i');bi.style.width=(me.lv>=1000?100:me.exp/need(me.lv)*100)+'%';
+  bar.append(bi);box.append(bar);
+  box.append(h('div','rb-info',me.lv>=1000?'최대 레벨 도달':('다음 레벨까지 '+Math.floor(me.exp)+' / '+need(me.lv))));
+  B.append(box);
+  const stats=h('div','stat-row');
+  [[ '이동 속도','×'+smul().toFixed(2)],['경험치 배율','×'+fmt(rbm())],['최대 체력',mhp()]].forEach(([l,v])=>{
+    const s=h('div','stat-box');s.append(h('div','label',l),h('div','val',v));stats.append(s);
+  });
+  B.append(stats);
+  B.append(h('p','hint-text','레벨 1000 = 기본 속도 15배 · 환생마다 경험치 배율 2배 누적 (무한)'));
+  B.append(h('p','hint-text','환생 시 레벨·경험치 초기화, 금액·총·능력 유지'));
+  const b=h('button','rebirth-btn',me.lv>=REB_LV?'환생하기':'환생 (레벨 '+REB_LV+' 이상)');
+  b.disabled=me.lv<REB_LV;
+  b.onclick=()=>{
+    if(!confirm('환생하면 레벨이 1로 돌아가고 경험치 배율이 2배 됩니다.\n금액·총·능력은 유지됩니다. 진행할까요?'))return;
+    me.rb++;me.lv=1;me.exp=0;hp=mhp();zs=[];
+    savePf();upd();dirty=1;tx({t:'upd',s:pub()});shopGr();
+  };
+  B.append(b);
+}
+
+/* ===== 그래픽 ===== */
+function mk(w,hh,f){const c=document.createElement('canvas');c.width=w;c.height=hh;f(c.getContext('2d'));return c}
+
+const BG=mk(W,H,g=>{
+  g.fillStyle='#121512';g.fillRect(0,0,W,H);
+  for(let i=0;i<1600;i++){
+    g.fillStyle='rgba('+(i%3===0?'255,255,255':'0,0,0')+','+(Math.random()*.035)+')';
+    g.fillRect(Math.random()*W,Math.random()*H,1+Math.random()*2,1+Math.random()*2);
+  }
+  g.strokeStyle='rgba(255,255,255,.025)';g.lineWidth=1;
+  for(let x=0;x<W;x+=80){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
+  for(let y=0;y<H;y+=80){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  for(let i=0;i<12;i++){
+    g.fillStyle='rgba(90,12,12,'+(.1+Math.random()*.16)+')';
+    g.beginPath();g.ellipse(Math.random()*W,Math.random()*H,10+Math.random()*26,6+Math.random()*14,Math.random()*4,0,7);g.fill();
+  }
+  const v=g.createRadialGradient(W/2,H/2,H*.28,W/2,H/2,W*.62);
+  v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.72)');
+  g.fillStyle=v;g.fillRect(0,0,W,H);
+});
+
+const SK=['#9aab94','#a89e8a','#8a9e90','#a09480','#8e9a88','#9c9080'];
+const SH=['#3a4a5c','#5c3d3d','#44523f','#4d4a3a','#2f3a4a','#5c5242'];
+const HR=['#1a1a1a','#3a2a1a','#0e0e0e','#4a4a4a','#2a1a10','#1c1c1c'];
+const CL=['#4a5a4a','#5a3a3a','#3a4a5a','#5a4a3a','#3a3a4a','#4a4a3a'];
+
+const ZS=[0,1,2,3,4,5].map(v=>[0,1].map(fr=>mk(64,64,g=>{
+  g.translate(32,32);
+  const sk=SK[v%6],sh=SH[v%6],hr=HR[v%6],cl=CL[v%6],sw=fr?4:-4;
+  g.lineCap='round';g.lineJoin='round';
+  // legs
+  g.strokeStyle=sh;g.lineWidth=7;
+  g.beginPath();g.moveTo(-2,6);g.lineTo(-6+sw*.3,22);g.moveTo(2,6);g.lineTo(6-sw*.3,22);g.stroke();
+  g.fillStyle='#1a1a1a';
+  g.beginPath();g.ellipse(-6+sw*.3,23,5,2.5,0,0,7);g.fill();
+  g.beginPath();g.ellipse(6-sw*.3,23,5,2.5,0,0,7);g.fill();
+  // torso
+  g.fillStyle=cl;g.beginPath();g.ellipse(0,0,10,15,0,0,7);g.fill();
+  g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(-2,2,5,9,0,0,7);g.fill();
+  // torn cloth
+  g.fillStyle='rgba(80,20,20,.35)';g.beginPath();g.ellipse(4,4,3,5,.4,0,7);g.fill();
+  // neck + head
+  g.fillStyle=sk;g.beginPath();g.ellipse(0,-12,4,3.5,0,0,7);g.fill();
+  // arms
+  g.strokeStyle=sk;g.lineWidth=5.5;
+  g.beginPath();g.moveTo(-8,-4);g.lineTo(-16+sw,-2);g.moveTo(8,-4);g.lineTo(18-sw,0);g.stroke();
+  g.fillStyle=sk;g.beginPath();g.arc(-16+sw,-2,3.5,0,7);g.fill();g.beginPath();g.arc(18-sw,0,3.5,0,7);g.fill();
+  // head
+  g.fillStyle=sk;g.beginPath();g.arc(1,-18,9,0,7);g.fill();
+  g.fillStyle=hr;g.beginPath();g.arc(0,-19,8.5,1.0,5.5);g.fill();
+  // glowing eyes
+  g.fillStyle='#e22';g.beginPath();g.arc(5,-19,2.2,0,7);g.fill();g.beginPath();g.arc(5,-15,2.2,0,7);g.fill();
+  g.fillStyle='rgba(255,40,40,.35)';g.beginPath();g.arc(5,-19,3.5,0,7);g.fill();g.beginPath();g.arc(5,-15,3.5,0,7);g.fill();
+  // wound
+  g.fillStyle='rgba(100,20,20,.7)';g.beginPath();g.ellipse(6,-12,3,1.5,.2,0,7);g.fill();
+  g.fillStyle='rgba(140,20,20,.55)';g.fillRect(7,-11,1.5,4);
+})));
+
+const PS=mk(64,64,g=>{
+  g.translate(32,32);g.lineCap='round';
+  g.strokeStyle='#2a3a2a';g.lineWidth=7;
+  g.beginPath();g.moveTo(-2,6);g.lineTo(-5,22);g.moveTo(2,6);g.lineTo(5,22);g.stroke();
+  g.fillStyle='#1a1a1a';g.beginPath();g.ellipse(-5,23,5,2.5,0,0,7);g.fill();g.beginPath();g.ellipse(5,23,5,2.5,0,0,7);g.fill();
+  g.fillStyle='#2f3a2c';g.beginPath();g.ellipse(0,0,10,15,0,0,7);g.fill();
+  g.fillStyle='#1e241c';g.fillRect(-6,-10,12,20);
+  g.fillStyle='#d4b06a';g.fillRect(-6,-1,12,2);
+  g.strokeStyle='#d2b48c';g.lineWidth=5;
+  g.beginPath();g.moveTo(-8,-4);g.lineTo(-14,2);g.moveTo(8,-4);g.lineTo(16,0);g.stroke();
+  g.fillStyle='#d2b48c';g.beginPath();g.arc(1,-17,8.5,0,7);g.fill();
+  g.fillStyle='#3d4a3a';g.beginPath();g.arc(0,-18,8.5,1.0,5.4);g.fill();
+  g.fillStyle='#10141a';g.fillRect(5,-21,3,8);
+});
+
+function drawGun(g,id,sc){
+  sc=sc||1;g.save();g.scale(sc,sc);
+  const m='#a8b0bc',d='#2a2e35',w='#6b4a2b',acc='#c8a45a',dk='#1a1c20',bl='#3a4550';
+  const R=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(x,y,a,b)};
+  const E=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()};
+  // 0 Glock, 1 MP5, 2 M870, 3 M4A1, 4 AK-47, 5 AWM, 6 M249, 7 Minigun
+  if(id===0){ // Glock 17
+    R(0,-2.2,15,4.5,m);R(12,-1.5,5,2.5,dk);R(-3,-3,6,8,d);R(-2,-2,4,6,dk);
+    R(1,-2.5,4,1.2,acc);
+  }else if(id===1){ // MP5
+    R(-4,-2.5,22,5,d);R(16,-1.5,14,3,m);R(6,2,3.5,7,d);R(-4,-1,8,2.5,m);
+    R(-9,-2,6,4,w);R(4,-4,5,1.8,acc);
+  }else if(id===2){ // M870
+    R(-5,-3.2,14,6.5,w);R(8,-2.2,34,4.5,d);R(8,1.8,30,2.2,m);
+    R(16,-4,8,2,d);R(38,-1.2,5,2.5,dk);
+  }else if(id===3){ // M4A1
+    R(-6,-3,14,6,w);R(7,-2.8,24,5.5,d);R(30,-1.5,14,3,m);
+    R(14,2.2,4,8,d);R(12,-5,10,2.2,m);R(18,-1,5,2.5,acc);R(40,-1,3,2,dk);
+  }else if(id===4){ // AK-47
+    R(-7,-3.2,15,6.5,w);R(7,-3,26,6,bl);R(32,-1.5,14,3,m);
+    R(15,2.5,5,8,w);R(12,-5.2,12,2.2,bl);R(20,-1,6,2.5,acc);
+  }else if(id===5){ // AWM
+    R(-6,-3,16,6,d);R(9,-2.5,38,5,m);R(45,-1.5,16,3,d);
+    R(16,-6.5,12,3.5,'#333');E(22,-5,3,2.5,'#1a3a5a');
+    R(14,2.2,3.5,7,d);R(50,-1,4,2,dk);
+  }else if(id===6){ // M249
+    R(-5,-4,18,8,d);R(12,-3,28,6,m);R(38,-3.5,8,7,'#444');
+    R(0,4,12,5,acc);R(8,-5,8,2,m);R(42,-1,4,3,dk);
+  }else{ // Minigun
+    R(-3,-5,16,10,d);R(12,-4,26,8,m);R(36,-5,10,10,'#4a4a4a');
+    for(let i=-3;i<=3;i+=2)R(30,i-1,16,1.6,'#222');
+    R(1,5,12,5,acc);
+    g.fillStyle=acc;for(let i=0;i<4;i++)g.fillRect(-2+i*3.5,6.5,2.2,1.8);
+  }
+  g.restore();
+}
+
+/* ===== 좀비 엔진 (더 사람처럼) ===== */
+var zs=[],keys={},zt=1,zraf=0,hp=100,dead=0,zmode=false,mx=400,my=225,md=0,cd=0,flash=0,aim=0,lvfx=0,dirty=0,hA=0,hH=0,pushT=0,saveT=0,tr=[],pt=[],ctx;
+const PANE={quiz:'qz',zom:'zm',gun:'gs',abil:'ab2',grow:'gr'};
+
+function gmode(m){
+  zmode=m==='zom';
+  for(const k in PANE)$(PANE[k]).classList.toggle('hide',k!==m);
+  document.querySelectorAll('.tabs button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  cancelAnimationFrame(zraf);
+  if(zmode&&state==='playing')zloop();
+  if(m==='gun')shopGun();if(m==='abil')shopAb();if(m==='grow')shopGr();
+}
+
+function zloop(){
+  cancelAnimationFrame(zraf);
+  let last=performance.now();
+  (function f(t){
+    if(!zmode||state!=='playing')return;
+    const dt=Math.min(.05,(t-last)/1000);last=t;
+    zstep(dt);zdraw();zraf=requestAnimationFrame(f);
+  })(last);
+}
+
+function spawn(){
+  const e=Math.floor(Math.random()*4),r=Math.random();
+  const ty=r<.1?2:r<.35?1:0;
+  const f=1+Math.min(7,me.kills/35);
+  const sc=[1,.88,1.5][ty],hb=[24,15,105][ty]*f,sp=[40,78,28][ty]*(1+Math.min(.65,me.kills/280));
+  // slight path noise for human-like approach
+  zs.push({
+    x:e<2?(e?W+24:-24):Math.random()*W,
+    y:e<2?Math.random()*H:(e===2?-24:H+24),
+    hp:hb,mh:hb,sc,sp,v:Math.floor(Math.random()*6),
+    ph:Math.random()*6,fl:0,a:0,dead:0,
+    wob:Math.random()*Math.PI*2, // walking wobble
+    lag:0.7+Math.random()*0.5   // reaction lag
+  });
+}
+
+function zstep(dt){
+  const p=me,k=keys;
+  aim=Math.atan2(my-p.y,mx-p.x);
+  cd-=dt;flash-=dt;lvfx-=dt;
+  if(!dead){
+    const sp=170*smul()*dt;let vx=0,vy=0;
+    if(k.a||k.ArrowLeft)vx--;if(k.d||k.ArrowRight)vx++;
+    if(k.w||k.ArrowUp)vy--;if(k.s||k.ArrowDown)vy++;
+    if(vx&&vy){vx*=.7071;vy*=.7071}
+    p.x=Math.max(14,Math.min(W-14,p.x+vx*sp));
+    p.y=Math.max(14,Math.min(H-14,p.y+vy*sp));
+    if(md&&GUNS[p.gun].auto)fire();
+  }
+  zt-=dt;
+  const cap=10+Math.min(16,Math.floor(p.kills/18));
+  if(zt<=0&&zs.length<cap){zt=Math.max(.3,1.5-p.kills*.007);spawn()}
+
+  for(const z of zs){
+    if(z.dead)continue;
+    // human-like: slight delay + side wobble instead of perfect homing
+    const tx=p.x+Math.sin(z.wob)*12,ty=p.y+Math.cos(z.wob*0.8)*8;
+    const dx=tx-z.x,dy=ty-z.y,d=Math.hypot(dx,dy)||1;
+    z.a=Math.atan2(dy,dx);
+    z.ph+=dt*z.sp/13;z.fl-=dt;z.wob+=dt*2.2;
+    if(!dead){
+      const spd=z.sp*z.lag*dt;
+      z.x+=dx/d*spd;z.y+=dy/d*spd;
+      if(d<15*z.sc+8){
+        hp-=13*dt*(z.sc>1?1.7:1);
+        if(hp<=0){dead=2.8;hp=mhp();zs.length=0;break}
+      }
+    }
+  }
+  zs=zs.filter(z=>!z.dead);
+  if(dead>0){dead-=dt;if(dead<0)dead=0}
+  for(const t of tr)t.t-=dt;tr=tr.filter(t=>t.t>0);
+  for(const q of pt){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.9;q.vy*=.9;q.t-=dt}
+  pt=pt.filter(q=>q.t>0);
+  pushT-=dt;
+  if(pushT<=0){pushT=.55;tx({t:'upd',s:pub()});if(dirty){upd();dirty=0;saveT++;if(saveT>5){saveT=0;savePf()}}}
+}
+
+function fire(){
+  const G=GUNS[me.gun];if(cd>0||dead||state!=='playing')return;
+  cd=1/(G.rate*(1+.08*me.up.rof));me.shots++;flash=.07;hA=0;hH=0;
+  const a0=Math.atan2(my-me.y,mx-me.x);
+  for(let i=0;i<G.pel;i++)shoot(a0+(Math.random()-.5)*2*G.spr,G);
+  if(hA)me.hits++;if(hH)me.head++;dirty=1;
+}
+function shoot(a,G){
+  const dx=Math.cos(a),dy=Math.sin(a),ox=me.x+dx*(G.len+5),oy=me.y+dy*(G.len+5),hs=[];
+  for(const z of zs){
+    if(z.dead)continue;
+    const px=z.x-ox,py=z.y-oy,t=px*dx+py*dy;if(t<-12)continue;
+    const d=Math.abs(px*dy-py*dx);if(d<14*z.sc)hs.push({z,t,d});
+  }
+  hs.sort((p,q)=>p.t-q.t);let pen=G.pen,end=950;
+  for(const x of hs){
+    if(pen<=0)break;pen--;
+    const head=x.d<7*x.z.sc;hA=1;if(head)hH=1;
+    hitZ(x.z,G.dmg*(1+.1*me.up.dmg)*(1+(me.lv-1)*.002)*(head?3:1));
+    if(pen<=0)end=Math.max(0,x.t);
+  }
+  tr.push({x1:ox,y1:oy,x2:ox+dx*end,y2:oy+dy*end,t:.08});
+}
+function hitZ(z,dm){
+  z.hp-=dm;z.fl=.1;
+  for(let i=0;i<4&&pt.length<100;i++)pt.push({x:z.x,y:z.y,vx:(Math.random()-.5)*180,vy:(Math.random()-.5)*180,t:.45});
+  if(z.hp<=0&&!z.dead){
+    z.dead=1;me.kills++;me.score+=Math.round(150*(1+.1*me.up.gold));addExp(15);
+    for(let i=0;i<10&&pt.length<100;i++)pt.push({x:z.x,y:z.y,vx:(Math.random()-.5)*280,vy:(Math.random()-.5)*280,t:.65});
+  }
+}
+
+function zdraw(){
+  const g=ctx;g.drawImage(BG,0,0);
+  g.fillStyle='rgba(140,18,18,.85)';for(const q of pt)g.fillRect(q.x-1.5,q.y-1.5,3,3);
+  for(const z of zs){
+    if(z.dead)continue;
+    g.save();g.translate(z.x,z.y);g.rotate(z.a);g.scale(z.sc,z.sc);
+    g.drawImage(ZS[z.v][Math.floor(z.ph)&1],-32,-32);
+    if(z.fl>0){g.fillStyle='rgba(255,50,30,.45)';g.beginPath();g.arc(1,0,13,0,7);g.fill()}
+    g.restore();
+    if(z.hp<z.mh){
+      const w=28*z.sc;g.fillStyle='rgba(0,0,0,.75)';g.fillRect(z.x-w/2,z.y-24*z.sc,w,4);
+      g.fillStyle='#c04038';g.fillRect(z.x-w/2,z.y-24*z.sc,w*z.hp/z.mh,4);
+    }
+  }
+  for(const t of tr){const a=Math.min(1,t.t*12);g.strokeStyle='rgba(255,230,160,'+a+')';g.lineWidth=1.8;g.beginPath();g.moveTo(t.x1,t.y1);g.lineTo(t.x2,t.y2);g.stroke()}
+  if(!dead){
+    g.save();g.translate(me.x,me.y);g.rotate(aim);g.drawImage(PS,-32,-32);g.translate(8,0);drawGun(g,me.gun,1);
+    if(flash>0){
+      g.fillStyle='rgba(255,220,120,.95)';g.beginPath();g.arc(GUNS[me.gun].len+6,0,6+Math.random()*5,0,7);g.fill();
+      g.fillStyle='rgba(255,180,60,.5)';g.beginPath();g.arc(GUNS[me.gun].len+6,0,12+Math.random()*6,0,7);g.fill();
+    }
+    g.restore();
+  }
+  // HUD
+  g.fillStyle='rgba(8,10,14,.78)';
+  if(g.roundRect){g.beginPath();g.roundRect(10,10,230,68,8);g.fill()}else{g.fillRect(10,10,230,68)}
+  g.strokeStyle='rgba(212,176,106,.35)';g.lineWidth=1;g.stroke();
+  g.fillStyle='#ebe6d8';g.font='bold 13px Malgun Gothic';g.textAlign='left';
+  g.fillText('Lv.'+me.lv+(me.rb?'  R'+me.rb:'')+'   '+GUNS[me.gun].n,20,28);
+  g.fillStyle='#1a1a1a';g.fillRect(20,36,210,10);
+  g.fillStyle='#a03a32';g.fillRect(20,36,210*Math.max(0,hp)/mhp(),10);
+  g.fillStyle='#1a1a1a';g.fillRect(20,50,210,7);
+  g.fillStyle='#c8a45a';g.fillRect(20,50,210*(me.lv>=1000?1:me.exp/need(me.lv)),7);
+  g.fillStyle='#8b929e';g.font='11px Malgun Gothic';
+  g.fillText('처치 '+me.kills+'  ·  명중 '+pct(me.hits,me.shots)+'  ·  헤드 '+me.head,20,70);
+  g.textAlign='right';g.fillStyle='#d4b06a';g.font='bold 16px Malgun Gothic';g.fillText(fmt(me.score)+'원',W-16,30);g.textAlign='left';
+  if(lvfx>0){g.fillStyle='rgba(212,176,106,'+Math.min(1,lvfx)+')';g.font='bold 30px Georgia';g.textAlign='center';g.fillText('LEVEL UP',W/2,95-(1.5-lvfx)*35);g.textAlign='left'}
+  if(dead){g.fillStyle='rgba(60,0,0,.55)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='bold 26px Malgun Gothic';g.textAlign='center';g.fillText('쓰러졌습니다  '+Math.ceil(dead)+'초 후 복귀',W/2,H/2);g.textAlign='left'}
+}
+
+ctx=$('cv').getContext('2d');
+if(!ctx.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.beginPath();this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()}}
+
+function mp(e){const r=$('cv').getBoundingClientRect();mx=(e.clientX-r.left)*W/r.width;my=(e.clientY-r.top)*H/r.height}
+$('cv').addEventListener('mousemove',mp);
+$('cv').addEventListener('mousedown',e=>{mp(e);md=1;if(!GUNS[me.gun].auto)fire();e.preventDefault()});
+$('cv').addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('mouseup',()=>md=0);
+const kk=e=>e.key.length<2?e.key.toLowerCase():e.key;
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;keys[kk(e)]=1;if(zmode&&/Arrow/.test(e.key))e.preventDefault()});
+addEventListener('keyup',e=>{keys[kk(e)]=0});
+addEventListener('beforeunload',e=>{if(role==='t'){e.preventDefault();e.returnValue=''}else if(role==='s')savePf()});
+
+show('home');
+</script>
+</body>
+</html>
